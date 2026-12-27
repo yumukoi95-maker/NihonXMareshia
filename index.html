@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIHON × MALAYSIA: Grand Cultural Picture Quiz!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sakura: #ff6b9d;
+      --torii: #e11d48;
+      --indigo-deep: #1e1b4b;
+      --emerald-my: #059669;
+      --gold: #fbbf24;
+      --hibiscus: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 15% 15%, #312e81 0%, #1e1b4b 45%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Subtle cultural geometric overlay (Seigaiha + Batik sparkle feel) */
+    .festival-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 85% 20%, rgba(244, 63, 94, 0.18) 0%, transparent 40%),
+        radial-gradient(circle at 10% 80%, rgba(16, 185, 129, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.08) 0%, transparent 55%);
+    }
+
+    /* Floating sakura petals & golden sparkles */
+    .petal {
+      position: fixed;
+      top: -30px;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.7;
+      animation: fallPetal linear infinite;
+    }
+
+    @keyframes fallPetal {
+      0% {
+        transform: translateY(-30px) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      10% { opacity: 0.75; }
+      90% { opacity: 0.65; }
+      100% {
+        transform: translateY(105vh) translateX(80px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Glossy 3D Arcade Buttons */
+    .btn-arcade {
+      position: relative;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35), 0 8px 18px rgba(0, 0, 0, 0.25);
+      user-select: none;
+    }
+    .btn-arcade:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 10px 22px rgba(0, 0, 0, 0.3);
+    }
+    .btn-arcade:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Glassmorphic panels */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+    }
+
+    .picture-frame {
+      background: linear-gradient(135deg, #fffbeb 0%, #fff1f2 50%, #ecfdf5 100%);
+      border: 4px solid rgba(251, 191, 36, 0.85);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.08), 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Student card tap bounce */
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.09); }
+      70% { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popBounce 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Floating score popup */
+    @keyframes floatUpFade {
+      0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+      50% { transform: translate(-50%, -28px) scale(1.2); opacity: 1; }
+      100% { transform: translate(-50%, -56px) scale(1); opacity: 0; }
+    }
+    .float-score {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+      animation: floatUpFade 0.85s ease-out forwards;
+    }
+
+    /* Shake animation for wrong guess */
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeWrong 0.38s ease-in-out;
+    }
+
+    /* Podium entrance */
+    @keyframes podiumRise {
+      0% { transform: translateY(80px) scale(0.85); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .podium-reveal {
+      animation: podiumRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(251, 191, 36, 0.75); }
+
+    /* Spotlight pulse */
+    @keyframes spotlightGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.6), 0 0 40px rgba(244, 63, 94, 0.4); }
+      50% { box-shadow: 0 0 35px rgba(251, 191, 36, 0.95), 0 0 60px rgba(16, 185, 129, 0.6); }
+    }
+    .spotlight-active {
+      animation: spotlightGlow 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="relative">
+  <!-- Background Effects -->
+  <div class="festival-bg"></div>
+  <div id="petal-layer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+  <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Main App Wrapper -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+    <!-- Top Festival Game-Show Navbar -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-white/15 px-3 sm:px-6 py-2.5">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('quiz')">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-400 to-emerald-500 flex items-center justify-center shadow-lg border-2 border-white/40 text-xl sm:text-2xl">
+            🏮
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-2xl font-bold tracking-tight leading-none bg-gradient-to-r from-pink-300 via-amber-200 to-emerald-300 bg-clip-text text-transparent">
+              NIHON × MALAYSIA
+            </h1>
+            <p class="text-[11px] sm:text-xs text-amber-200/85 font-semibold tracking-wide">
+              Grand Cultural Picture Quiz • No Timer!
+            </p>
+          </div>
+        </div>
+
+        <!-- Navigation Mode Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="nav-quiz" onclick="switchView('quiz')" class="btn-arcade px-3 sm:px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-b from-indigo-500 to-indigo-700 text-white border border-indigo-300/40">
+            🖼️ Picture Quiz
+          </button>
+          <button id="nav-tiebreaker" onclick="switchView('tiebreaker')" class="btn-arcade px-3 sm:px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-b from-fuchsia-500 to-purple-700 text-white border border-fuchsia-300/40 flex items-center gap-1.5">
+            ⚡ Tie-Breaker
+            <span id="tie-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-amber-400 text-slate-900 font-extrabold">TIE!</span>
+          </button>
+          <button id="nav-ceremony" onclick="openCeremony()" class="btn-arcade px-3 sm:px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950 border border-amber-200/70">
+            🏆 Trophy Ceremony
+          </button>
+          <button id="btn-sound" onclick="toggleSound()" class="btn-arcade px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-800/90 text-amber-300 border border-white/20" title="Toggle Sound Effects">
+            🔊 Sound: ON
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Left/Top Stage + Right/Bottom 40-Student Scoreboard -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- ==================== LEFT / MAIN STAGE (7 or 8 cols) ==================== -->
+      <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+
+        <!-- VIEW 1: PICTURE QUIZ STAGE -->
+        <div id="view-quiz" class="flex flex-col gap-4">
+          <!-- Category & Country Filter Bar -->
+          <div class="glass-panel rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5" id="filter-pills">
+              <!-- Populated by JS -->
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="pickRandomStudent()" class="btn-arcade px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-pink-500 to-rose-500 text-white border border-pink-300/40">
+                🎲 Random Student
+              </button>
+              <button onclick="shuffleQuestions()" class="btn-arcade px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-700/90 text-amber-200 border border-white/20">
+                🔀 Shuffle
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Picture Quiz Card -->
+          <div class="glass-panel rounded-3xl p-4 sm:p-6 flex flex-col gap-4">
+            <!-- Question Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="q-progress" class="px-3 py-1 rounded-full bg-white/15 text-amber-200 font-bold text-xs sm:text-sm">
+                  Question 1 of 36
+                </span>
+                <span id="q-category-badge" class="px-3 py-1 rounded-full bg-indigo-500/40 border border-indigo-300/30 text-indigo-100 font-bold text-xs sm:text-sm">
+                  Category
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="showHint()" id="btn-hint" class="btn-arcade px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-b from-sky-400 to-sky-600 text-slate-950">
+                  💡 Picture Hint
+                </button>
+                <button onclick="revealAnswer()" id="btn-reveal" class="btn-arcade px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950">
+                  👁️ Reveal Answer
+                </button>
+              </div>
+            </div>
+
+            <!-- Question Prompt -->
+            <h2 id="q-prompt" class="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-snug text-center">
+              What is shown in this cultural picture?
+            </h2>
+
+            <!-- Picture Showcase Frame (Large Custom SVG) -->
+            <div class="picture-frame rounded-3xl p-3 sm:p-5 flex items-center justify-center relative overflow-hidden min-h-[250px] sm:min-h-[320px]">
+              <div id="q-svg-container" class="w-full max-w-[460px] aspect-[4/3] flex items-center justify-center">
+                <!-- High-detail inline SVG injected here -->
+              </div>
+            </div>
+
+            <!-- Optional Hint Banner -->
+            <div id="hint-box" class="hidden rounded-2xl bg-sky-500/20 border border-sky-300/40 px-4 py-3 text-sky-100 text-sm sm:text-base font-semibold flex items-center gap-2">
+              <span class="text-xl">💡</span>
+              <span id="hint-text"></span>
+            </div>
+
+            <!-- Multiple Choice Options (4 Cards) -->
+            <div id="choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Celebration Answer Reveal Banner -->
+            <div id="answer-banner" class="hidden rounded-2xl bg-gradient-to-r from-emerald-600/90 via-teal-600/90 to-indigo-600/90 border-2 border-amber-300 p-4 shadow-xl">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span id="ans-country-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider bg-white/20 text-white"></span>
+                  <h3 id="ans-title" class="text-xl sm:text-2xl font-bold text-amber-200"></h3>
+                </div>
+                <span id="ans-local" class="px-3 py-1 rounded-xl bg-black/25 text-pink-200 font-bold text-sm"></span>
+              </div>
+              <p id="ans-fact" class="text-white/95 text-sm sm:text-base leading-relaxed"></p>
+              <p class="mt-2 text-xs text-amber-200 font-bold">
+                👉 Host Tip: Tap the winning student's name on the scoreboard to award points!
+              </p>
+            </div>
+
+            <!-- Navigation Footer -->
+            <div class="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
+              <button onclick="prevQuestion()" class="btn-arcade px-4 sm:px-6 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-slate-700 text-white border border-white/20">
+                ⬅️ Previous
+              </button>
+              <div class="text-xs sm:text-sm text-slate-300 font-semibold hidden sm:block">
+                Self-Paced Host Mode • No Timer
+              </div>
+              <button onclick="nextQuestion()" class="btn-arcade px-5 sm:px-7 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 border border-amber-200">
+                Next Question ➡️
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: TIE-BREAKER MINI-GAMES ARENA -->
+        <div id="view-tiebreaker" class="hidden flex flex-col gap-4">
+          <div class="glass-panel rounded-3xl p-4 sm:p-6 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">⚡ Tie-Breaker Mini-Games Arena</h2>
+                <p class="text-xs sm:text-sm text-slate-300">Break any tie with flashy, self-paced cultural mini-games!</p>
+              </div>
+              <button onclick="switchView('quiz')" class="btn-arcade px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-700 text-white">
+                ↩️ Back to Quiz
+              </button>
+            </div>
+
+            <!-- Auto-Detected Ties Banner -->
+            <div id="tb-auto-ties" class="rounded-2xl bg-fuchsia-500/20 border border-fuchsia-300/40 p-3 flex flex-wrap items-center justify-between gap-2">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Player Selector for Tie-Breaker -->
+            <div class="bg-black/25 rounded-2xl p-3 border border-white/10">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="text-xs sm:text-sm font-bold text-amber-200">
+                  Selected Contenders (<span id="tb-selected-count">0</span>):
+                </span>
+                <div class="flex gap-1.5">
+                  <button onclick="selectTopTiedPlayers()" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-200 text-xs font-bold hover:bg-amber-400/30">
+                    Auto-Pick Top Tie
+                  </button>
+                  <button onclick="clearTieContenders()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 text-xs font-bold hover:bg-rose-500/30">
+                    Clear
+                  </button>
+                </div>
+              </div>
+              <div id="tb-contender-chips" class="flex flex-wrap gap-1.5 mb-2 min-h-[32px]"></div>
+              <details class="text-xs text-slate-300">
+                <summary class="cursor-pointer font-bold text-sky-300 hover:text-sky-200 select-none">
+                  + Click to manually pick any students from the 40-player roster
+                </summary>
+                <div id="tb-manual-picker" class="mt-2 grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-1.5 max-h-40 overflow-y-auto p-1"></div>
+              </details>
+            </div>
+
+            <!-- 3 Mini-Game Tabs -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button onclick="selectTieGame('wheel')" id="tab-tb-wheel" class="btn-arcade py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950">
+                🎡 Wau & Sakura Wheel
+              </button>
+              <button onclick="selectTieGame('boxes')" id="tab-tb-boxes" class="btn-arcade py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-700 text-white">
+                🎁 Daruma & Ketupat Boxes
+              </button>
+              <button onclick="selectTieGame('janken')" id="tab-tb-janken" class="btn-arcade py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-700 text-white">
+                ✌️ Janken / O-Som Clash
+              </button>
+            </div>
+
+            <!-- MINI-GAME 1: LUCKY SPIN WHEEL -->
+            <div id="tb-game-wheel" class="flex flex-col items-center gap-4 py-2">
+              <div class="relative flex items-center justify-center">
+                <!-- Pointer Arrow -->
+                <div class="absolute -top-3 z-10 text-3xl drop-shadow-lg">🔻</div>
+                <canvas id="wheel-canvas" width="340" height="340" class="max-w-full rounded-full shadow-2xl border-4 border-amber-300 bg-slate-900"></canvas>
+              </div>
+              <button onclick="spinTieWheel()" id="btn-spin-wheel" class="btn-arcade px-8 py-3 rounded-2xl font-bold text-lg bg-gradient-to-r from-pink-500 via-amber-400 to-emerald-500 text-slate-950">
+                🌀 SPIN THE LUCKY WHEEL!
+              </button>
+            </div>
+
+            <!-- MINI-GAME 2: DARUMA & KETUPAT MYSTERY BOXES -->
+            <div id="tb-game-boxes" class="hidden flex flex-col items-center gap-4 py-2">
+              <div class="flex flex-wrap items-center justify-between w-full gap-2 bg-white/10 rounded-2xl px-4 py-2.5">
+                <div class="text-sm sm:text-base font-bold text-amber-200" id="boxes-turn-banner">
+                  Select at least 2 contenders to start!
+                </div>
+                <button onclick="initMysteryBoxes()" class="btn-arcade px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-500 text-white">
+                  🔄 Reset Boxes
+                </button>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 text-center">
+                Take turns tapping a glowing Daruma 🎎 or Ketupat 🟩 box to find the hidden <strong>Golden Trophy 🏆</strong>!
+              </p>
+              <div id="mystery-boxes-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 w-full max-w-lg"></div>
+            </div>
+
+            <!-- MINI-GAME 3: JANKEN / O-SOM CLASH -->
+            <div id="tb-game-janken" class="hidden flex flex-col items-center gap-4 py-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                <div class="bg-rose-500/20 border border-rose-300/40 rounded-2xl p-3 text-center">
+                  <div class="text-xs font-bold text-rose-200 uppercase mb-1">Player A (Japan Side 🌸)</div>
+                  <select id="janken-p1" class="w-full rounded-xl bg-slate-900/80 border border-white/20 px-3 py-2 text-sm font-bold text-white mb-2"></select>
+                  <div id="janken-hand-1" class="text-6xl my-2 transition-transform">✊</div>
+                  <div class="flex justify-center gap-2">
+                    <button onclick="pickJanken(1, 'rock')" class="btn-arcade px-3 py-2 rounded-xl bg-slate-800 text-xl" title="Guu / Batu (Rock)">✊</button>
+                    <button onclick="pickJanken(1, 'scissors')" class="btn-arcade px-3 py-2 rounded-xl bg-slate-800 text-xl" title="Choki / Gunting (Scissors)">✌️</button>
+                    <button onclick="pickJanken(1, 'paper')" class="btn-arcade px-3 py-2 rounded-xl bg-slate-800 text-xl" title="Paa / Kertas (Paper)">✋</button>
+                  </div>
+                  <div id="janken-status-1" class="text-xs text-amber-200 font-bold mt-2">Choose secretly or press Random Clash!</div>
+                </div>
+
+                <div class="bg-emerald-500/20 border border-emerald-300/40 rounded-2xl p-3 text-center">
+                  <div class="text-xs font-bold text-emerald-200 uppercase mb-1">Player B (Malaysia Side 🌺)</div>
+                  <select id="janken-p2" class="w-full rounded-xl bg-slate-900/80 border border-white/20 px-3 py-2 text-sm font-bold text-white mb-2"></select>
+                  <div id="janken-hand-2" class="text-6xl my-2 transition-transform">✊</div>
+                  <div class="flex justify-center gap-2">
+                    <button onclick="pickJanken(2, 'rock')" class="btn-arcade px-3 py-2 rounded-xl bg-slate-800 text-xl" title="Guu / Batu (Rock)">✊</button>
+                    <button onclick="pickJanken(2, 'scissors')" class="btn-arcade px-3 py-2 rounded-xl bg-slate-800 text-xl" title="Choki / Gunting (Scissors)">✌️</button>
+                    <button onclick="pickJanken(2, 'paper')" class="btn-arcade px-3 py-2 rounded-xl bg-slate-800 text-xl" title="Paa / Kertas (Paper)">✋</button>
+                  </div>
+                  <div id="janken-status-2" class="text-xs text-amber-200 font-bold mt-2">Choose secretly or press Random Clash!</div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="revealJankenClash(false)" class="btn-arcade px-6 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950">
+                  💥 JANKEN PON / O-SOM! (Reveal)
+                </button>
+                <button onclick="revealJankenClash(true)" class="btn-arcade px-5 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-indigo-600 text-white">
+                  🎲 Instant Random Clash
+                </button>
+              </div>
+              <div id="janken-result-text" class="text-lg font-bold text-amber-300 text-center min-h-[28px]"></div>
+            </div>
+
+            <!-- Tie-Breaker Winner Award Box -->
+            <div id="tb-winner-box" class="hidden rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 text-slate-950 p-4 text-center shadow-2xl">
+              <div class="text-xs font-extrabold uppercase tracking-widest">🎉 Tie-Breaker Champion 🎉</div>
+              <div id="tb-winner-name" class="text-2xl sm:text-3xl font-bold my-1"></div>
+              <div class="flex flex-wrap justify-center gap-2 mt-2">
+                <button onclick="awardTieBreakerPoint()" class="btn-arcade px-5 py-2 rounded-xl font-bold text-sm bg-slate-900 text-amber-300">
+                  ⭐ Award +1 Tie-Breaker Point & Return
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: CHAMPION TROPHY CEREMONY -->
+        <div id="view-ceremony" class="hidden flex flex-col gap-4">
+          <div class="glass-panel rounded-3xl p-4 sm:p-6 flex flex-col gap-5 relative overflow-hidden">
+            <!-- Tie Warning Banner if Top 3 has ties -->
+            <div id="ceremony-tie-warning" class="hidden rounded-2xl bg-rose-600/90 border-2 border-amber-300 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-white text-base sm:text-lg">⚠️ Wait! There is a Tie in the Top 3!</div>
+                <p id="ceremony-tie-msg" class="text-xs sm:text-sm text-amber-100"></p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="switchView('tiebreaker')" class="btn-arcade px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-amber-400 text-slate-950">
+                  ⚡ Play Tie-Breaker Now!
+                </button>
+                <button onclick="document.getElementById('ceremony-tie-warning').classList.add('hidden')" class="px-3 py-2 rounded-xl font-bold text-xs bg-black/30 text-white">
+                  Proceed Anyway
+                </button>
+              </div>
+            </div>
+
+            <!-- Ceremony Header -->
+            <div class="text-center">
+              <div class="inline-block px-4 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-bold text-xs sm:text-sm mb-2">
+                🎊 GRAND FINALE • NIHON × MALAYSIA 🎊
+              </div>
+              <h2 class="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-200 bg-clip-text text-transparent">
+                🏆 Champion Trophy Ceremony 🏆
+              </h2>
+              <div class="flex flex-wrap justify-center gap-2 mt-3">
+                <button onclick="runPodiumSequence()" class="btn-arcade px-5 py-2 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950">
+                  🎺 Dramatic Reveal (3rd → 2nd → 1st!)
+                </button>
+                <button onclick="launchFireworksBurst()" class="btn-arcade px-4 py-2 rounded-xl font-bold text-sm bg-pink-600 text-white">
+                  🎆 Fireworks!
+                </button>
+              </div>
+            </div>
+
+            <!-- Stepped 3D-Style Championship Podium -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-3xl w-full mx-auto pt-6 pb-2">
+              <!-- 2nd Place (Left) -->
+              <div id="podium-2" class="flex flex-col items-center opacity-0">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 mb-1" id="trophy-svg-2"></div>
+                <div id="podium-name-2" class="font-display font-bold text-base sm:text-xl text-slate-100 text-center truncate max-w-full px-1">—</div>
+                <div id="podium-score-2" class="text-xs sm:text-sm font-bold text-slate-300 mb-2">0 pts</div>
+                <div class="w-full h-28 sm:h-36 rounded-t-2xl bg-gradient-to-b from-slate-300 via-slate-400 to-slate-600 border-t-4 border-white/70 flex flex-col items-center justify-center shadow-2xl">
+                  <span class="text-3xl sm:text-4xl font-display font-bold text-slate-900">2nd</span>
+                  <span class="text-[11px] font-extrabold text-slate-800 uppercase">Silver</span>
+                </div>
+              </div>
+
+              <!-- 1st Place (Center - Tallest) -->
+              <div id="podium-1" class="flex flex-col items-center opacity-0">
+                <div class="text-2xl sm:text-3xl animate-bounce mb-0.5">👑</div>
+                <div class="w-24 h-24 sm:w-32 sm:h-32 mb-1" id="trophy-svg-1"></div>
+                <div id="podium-name-1" class="font-display font-bold text-lg sm:text-2xl text-amber-300 text-center truncate max-w-full px-1">—</div>
+                <div id="podium-score-1" class="text-sm sm:text-base font-extrabold text-amber-200 mb-2">0 pts</div>
+                <div class="w-full h-40 sm:h-52 rounded-t-2xl bg-gradient-to-b from-amber-300 via-amber-500 to-yellow-700 border-t-4 border-yellow-100 flex flex-col items-center justify-center shadow-2xl">
+                  <span class="text-4xl sm:text-5xl font-display font-bold text-slate-950">1st</span>
+                  <span class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Champion</span>
+                </div>
+              </div>
+
+              <!-- 3rd Place (Right) -->
+              <div id="podium-3" class="flex flex-col items-center opacity-0">
+                <div class="w-18 h-18 sm:w-22 sm:h-22 mb-1" id="trophy-svg-3"></div>
+                <div id="podium-name-3" class="font-display font-bold text-base sm:text-xl text-orange-200 text-center truncate max-w-full px-1">—</div>
+                <div id="podium-score-3" class="text-xs sm:text-sm font-bold text-orange-200/80 mb-2">0 pts</div>
+                <div class="w-full h-22 sm:h-28 rounded-t-2xl bg-gradient-to-b from-amber-600 via-orange-700 to-amber-900 border-t-4 border-orange-300/60 flex flex-col items-center justify-center shadow-2xl py-4">
+                  <span class="text-2xl sm:text-3xl font-display font-bold text-orange-100">3rd</span>
+                  <span class="text-[11px] font-extrabold text-orange-200 uppercase">Bronze</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Full 40 Players Final Standings -->
+            <div class="bg-black/30 rounded-2xl p-4 border border-white/10">
+              <h3 class="text-lg font-bold text-amber-200 mb-3">📋 All 40 Players Final Standings</h3>
+              <div id="final-standings-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Ceremony Footer Actions -->
+            <div class="flex flex-wrap justify-center gap-3">
+              <button onclick="switchView('quiz')" class="btn-arcade px-6 py-2.5 rounded-2xl font-bold text-sm bg-indigo-600 text-white">
+                🎮 Continue Playing
+              </button>
+              <button onclick="openResetModal()" class="btn-arcade px-6 py-2.5 rounded-2xl font-bold text-sm bg-rose-600 text-white">
+                🔄 Start New Game (Reset Scores)
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== RIGHT / BOTTOM: 40-STUDENT SCOREBOARD PANEL ==================== -->
+      <aside class="lg:col-span-5 xl:col-span-4 glass-panel rounded-3xl p-3 sm:p-4 flex flex-col gap-3 lg:sticky lg:top-20 max-h-[85vh]">
+        <!-- Panel Header -->
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-amber-300 leading-tight">⭐ 40-Student Scoreboard</h2>
+            <p class="text-[11px] text-slate-300">Tap any name to award points instantly!</p>
+          </div>
+          <button onclick="openManageModal()" class="btn-arcade px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 text-white border border-white/15">
+            ⚙️ Manage
+          </button>
+        </div>
+
+        <!-- Live Top-3 Leader Strip -->
+        <div id="live-top3" class="grid grid-cols-3 gap-1.5 bg-black/30 rounded-2xl p-2 border border-amber-300/25">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Point Increment Selector Pills -->
+        <div class="flex items-center justify-between gap-1.5 bg-white/5 rounded-2xl p-1.5">
+          <span class="text-[11px] font-bold text-slate-300 pl-1.5">Tap Value:</span>
+          <div class="flex gap-1" id="point-mode-pills">
+            <button onclick="setPointDelta(1)" data-delta="1" class="delta-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 shadow">+1</button>
+            <button onclick="setPointDelta(2)" data-delta="2" class="delta-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-700 text-white">+2</button>
+            <button onclick="setPointDelta(5)" data-delta="5" class="delta-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-700 text-white">+5</button>
+            <button onclick="setPointDelta(-1)" data-delta="-1" class="delta-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-700 text-rose-300">-1 Undo</button>
+          </div>
+        </div>
+
+        <!-- Search & Sort Controls -->
+        <div class="flex items-center gap-2">
+          <input id="player-search" type="text" oninput="renderScoreboard()" placeholder="🔍 Search student name..."
+            class="flex-1 rounded-xl bg-slate-900/75 border border-white/15 px-3 py-1.5 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400" />
+          <select id="player-sort" onchange="renderScoreboard()"
+            class="rounded-xl bg-slate-900/75 border border-white/15 px-2.5 py-1.5 text-xs font-bold text-amber-200 focus:outline-none">
+            <option value="order">List Order</option>
+            <option value="alpha">A - Z</option>
+            <option value="score">Top Scores</option>
+          </select>
+        </div>
+
+        <!-- 40-Student Scrollable Tap Grid -->
+        <div id="students-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-2 gap-2 overflow-y-auto pr-1 flex-1 min-h-[260px]">
+          <!-- 40 Student Cards rendered here -->
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- ==================== RANDOM STUDENT SPOTLIGHT MODAL ==================== -->
+  <div id="spotlight-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-6 max-w-md w-full text-center border-2 border-amber-300 spotlight-active">
+      <div class="text-sm font-extrabold uppercase tracking-widest text-amber-300 mb-2">🌟 Student Spotlight 🌟</div>
+      <div id="spotlight-avatar" class="text-6xl my-2">🌸</div>
+      <div id="spotlight-name" class="text-3xl sm:text-4xl font-display font-bold text-white my-2">Spinning...</div>
+      <p class="text-xs sm:text-sm text-slate-300 mb-5">Step up and answer the picture quiz!</p>
+      <div class="flex justify-center gap-2">
+        <button onclick="pickRandomStudent()" class="btn-arcade px-4 py-2 rounded-xl font-bold text-sm bg-pink-500 text-white">🎲 Spin Again</button>
+        <button onclick="closeModal('spotlight-modal')" class="btn-arcade px-5 py-2 rounded-xl font-bold text-sm bg-amber-400 text-slate-950">✅ Let's Go!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MANAGE PLAYERS MODAL ==================== -->
+  <div id="manage-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-5 max-w-lg w-full max-h-[85vh] flex flex-col gap-3 border border-white/20">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-amber-300">⚙️ Manage Players & Scores</h3>
+        <button onclick="closeModal('manage-modal')" class="px-3 py-1 rounded-xl bg-white/10 text-white font-bold">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="new-player-name" type="text" placeholder="Add new player name..."
+          class="flex-1 rounded-xl bg-slate-900 border border-white/20 px-3 py-2 text-sm text-white" />
+        <button onclick="addNewPlayer()" class="btn-arcade px-4 py-2 rounded-xl font-bold text-xs bg-emerald-500 text-slate-950">+ Add</button>
+      </div>
+      <div id="manage-players-list" class="overflow-y-auto flex-1 flex flex-col gap-1.5 pr-1 max-h-64"></div>
+      <div class="flex justify-between items-center pt-2 border-t border-white/15">
+        <button onclick="openResetModal()" class="btn-arcade px-3 py-2 rounded-xl font-bold text-xs bg-rose-600 text-white">🔄 Reset All Scores</button>
+        <button onclick="closeModal('manage-modal')" class="btn-arcade px-5 py-2 rounded-xl font-bold text-xs bg-amber-400 text-slate-950">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESET CONFIRMATION MODAL (No confirm()) ==================== -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl p-6 max-w-sm w-full text-center border border-rose-400/50">
+      <div class="text-4xl mb-2">🔄</div>
+      <h3 class="text-xl font-bold text-white mb-2">Reset All Scores to 0?</h3>
+      <p class="text-xs sm:text-sm text-slate-300 mb-5">All 40 students will keep their names, and everyone's score will start fresh at 0.</p>
+      <div class="flex justify-center gap-3">
+        <button onclick="closeModal('reset-modal')" class="btn-arcade px-4 py-2 rounded-xl font-bold text-sm bg-slate-700 text-white">Cancel</button>
+        <button onclick="confirmResetScores()" class="btn-arcade px-5 py-2 rounded-xl font-bold text-sm bg-rose-600 text-white">Yes, Reset!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO API PROCEDURAL SOUND ENGINE (Zero External Audio URLs)
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.15, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      click: () => playTone(520, 0.08, 'triangle', 0.12),
+      point: () => {
+        playTone(659.25, 0.12, 'triangle', 0.16, 0);
+        playTone(987.77, 0.18, 'triangle', 0.18, 0.07);
+      },
+      undo: () => {
+        playTone(380, 0.1, 'sine', 0.12, 0);
+        playTone(280, 0.14, 'sine', 0.12, 0.06);
+      },
+      correct: () => {
+        playTone(523.25, 0.12, 'triangle', 0.18, 0);
+        playTone(659.25, 0.12, 'triangle', 0.18, 0.09);
+        playTone(783.99, 0.16, 'triangle', 0.18, 0.18);
+        playTone(1046.5, 0.35, 'sine', 0.2, 0.27);
+      },
+      wrong: () => {
+        playTone(220, 0.16, 'sawtooth', 0.11, 0);
+        playTone(185, 0.24, 'sawtooth', 0.11, 0.14);
+      },
+      tick: () => playTone(880, 0.035, 'square', 0.07),
+      fanfare: () => {
+        const notes = [
+          [523.25, 0.14, 0], [523.25, 0.14, 0.15], [523.25, 0.14, 0.3],
+          [659.25, 0.3, 0.45], [587.33, 0.15, 0.78], [659.25, 0.15, 0.94],
+          [783.99, 0.55, 1.1]
+        ];
+        notes.forEach(([f, d, t]) => playTone(f, d, 'triangle', 0.2, t));
+      }
+    };
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound');
+      btn.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+      if (soundEnabled) SFX.click();
+    }
+
+    /* =========================================================================
+       2. CONFETTI & FIREWORKS CANVAS ENGINE + DRIFTING SAKURA PETALS
+       ========================================================================= */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeFxCanvas() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFxCanvas);
+    resizeFxCanvas();
+
+    function spawnConfetti(x, y, count = 28) {
+      const colors = ['#fbbf24', '#ff6b9d', '#34d399', '#38bdf8', '#f43f5e', '#a78bfa'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 7;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          life: 1
+        });
+      }
+    }
+
+    function launchFireworksBurst() {
+      SFX.fanfare();
+      for (let b = 0; b < 5; b++) {
+        setTimeout(() => {
+          const rx = window.innerWidth * (0.2 + Math.random() * 0.6);
+          const ry = window.innerHeight * (0.15 + Math.random() * 0.4);
+          spawnConfetti(rx, ry, 45);
+        }, b * 240);
+      }
+    }
+
+    function animateFx() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.rot += p.vRot;
+        p.life -= 0.018;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate((p.rot * Math.PI) / 180);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        fxCtx.restore();
+      }
+      requestAnimationFrame(animateFx);
+    }
+
+    function initFloatingPetals() {
+      const layer = document.getElementById('petal-layer');
+      const icons = ['🌸', '✨', '🌺', '🌸', '⭐'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'petal';
+        el.textContent = icons[i % icons.length];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.fontSize = (12 + Math.random() * 14) + 'px';
+        el.style.animationDuration = (9 + Math.random() * 12) + 's';
+        el.style.animationDelay = (-Math.random() * 15) + 's';
+        layer.appendChild(el);
+      }
+    }
+
+    /* =========================================================================
+       3. ALL 40 STUDENTS DATA (Exact Names + Unique IDs + Colorful Avatars)
+       ========================================================================= */
+    const INITIAL_NAMES = [
+      "Kanna", "Rise", "Kosei", "Akari.K", "Akari.T", "Airu", "Yukiya", "Taishi",
+      "Sakura.K", "Aoba", "Aisei", "Saki", "Ayato", "Himari.O", "Yuika", "Fumiya",
+      "Shiori (1)", "Yuzuka", "Fumio", "Akito.K", "Mikoto", "Yoshiki", "Joe", "Rin",
+      "Iroha", "Kotoha", "Haruaki", "Ayana", "Kentaro", "Suzu.E", "Yuito", "Shiori (2)",
+      "Tomomi", "Akari.S", "Ouri", "Shota", "Riko.H", "Ritsuha", "Anna", "Junnosuke"
+    ];
+
+    const AVATARS = ['🌸','🌺','🦊','🐯','🐼','🐉','🏮','🪁','🍣','🍜','🍡','🍧','🎎','⭐','🦋','🐢','🦁','🐸','🐙','🦄'];
+
+    let players = INITIAL_NAMES.map((name, idx) => ({
+      id: idx + 1,
+      order: idx,
+      name,
+      score: 0,
+      avatar: AVATARS[idx % AVATARS.length]
+    }));
+
+    let pointDelta = 1;
+
+    function setPointDelta(val) {
+      SFX.click();
+      pointDelta = val;
+      document.querySelectorAll('.delta-btn').forEach(btn => {
+        const d = Number(btn.dataset.delta);
+        if (d === val) {
+          btn.className = d < 0
+            ? 'delta-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-rose-500 text-white shadow'
+            : 'delta-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 shadow';
+        } else {
+          btn.className = 'delta-btn px-2.5 py-1 rounded-xl text-xs font-extrabold bg-slate-700 text-white';
+        }
+      });
+    }
+
+    function tapStudent(id, event) {
+      const p = players.find(x => x.id === id);
+      if (!p) return;
+      p.score = Math.max(0, p.score + pointDelta);
+
+      if (pointDelta > 0) {
+        SFX.point();
+      } else {
+        SFX.undo();
+      }
+
+      // Floating +1 popup & mini confetti
+      if (event) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const floater = document.createElement('div');
+        floater.className = 'float-score';
+        floater.style.left = cx + 'px';
+        floater.style.top = cy + 'px';
+        floater.style.color = pointDelta > 0 ? '#fde047' : '#fb7185';
+        floater.textContent = pointDelta > 0 ? `+${pointDelta}!` : `${pointDelta}`;
+        document.body.appendChild(floater);
+        setTimeout(() => floater.remove(), 900);
+
+        if (pointDelta > 0) spawnConfetti(cx, cy, 14);
+      }
+
+      renderScoreboard(id);
+      updateTieStatusUI();
+    }
+
+    function getSortedLeaderboard() {
+      return [...players].sort((a, b) => b.score - a.score || a.order - b.order);
+    }
+
+    function renderScoreboard(bouncedId = null) {
+      const search = (document.getElementById('player-search').value || '').toLowerCase().trim();
+      const sortMode = document.getElementById('player-sort').value;
+
+      let list = players.filter(p => p.name.toLowerCase().includes(search));
+      if (sortMode === 'alpha') {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      } else if (sortMode === 'score') {
+        list.sort((a, b) => b.score - a.score || a.order - b.order);
+      } else {
+        list.sort((a, b) => a.order - b.order);
+      }
+
+      const grid = document.getElementById('students-grid');
+      grid.innerHTML = '';
+
+      const leaders = getSortedLeaderboard();
+      const topScore = leaders[0]?.score || 0;
+
+      list.forEach(p => {
+        const isLeader = topScore > 0 && p.score === topScore;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = (e) => tapStudent(p.id, e);
+        card.className = `text-left rounded-2xl p-2.5 transition-all border flex items-center justify-between gap-2 select-none active:scale-95 ${
+          isLeader
+            ? 'bg-gradient-to-r from-amber-500/25 to-rose-500/25 border-amber-300/60 shadow-md'
+            : 'bg-white/10 hover:bg-white/18 border-white/10'
+        } ${bouncedId === p.id ? 'animate-pop' : ''}`;
+
+        card.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-lg shrink-0">${p.avatar}</span>
+            <span class="font-bold text-xs sm:text-sm text-white truncate">${p.name}</span>
+          </div>
+          <span class="shrink-0 min-w-[30px] text-center px-2 py-0.5 rounded-xl font-display font-bold text-sm ${
+            p.score > 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800/80 text-slate-300'
+          }">${p.score}</span>
+        `;
+        grid.appendChild(card);
+      });
+
+      // Update Live Top 3 Strip
+      const top3El = document.getElementById('live-top3');
+      const medals = ['🥇', '🥈', '🥉'];
+      top3El.innerHTML = leaders.slice(0, 3).map((p, i) => `
+        <div class="rounded-xl bg-white/10 px-2 py-1.5 text-center truncate">
+          <div class="text-xs font-extrabold ${i === 0 ? 'text-amber-300' : 'text-slate-200'} truncate">
+            ${medals[i]} ${p.name}
+          </div>
+          <div class="text-[11px] font-bold text-amber-200">${p.score} pts</div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       4. 36 CUSTOM HIGH-DETAIL INLINE SVG CULTURAL QUIZ QUESTIONS
+          (18 JAPAN + 18 MALAYSIA across 6 Categories)
+       ========================================================================= */
+    const QUESTIONS = [
+      // ==================== 1. FLAGS & NATIONAL SYMBOLS (6) ====================
+      {
+        id: 1, country: 'Japan', category: 'Flags & Symbols',
+        prompt: 'Which country does this iconic red-sun flag belong to?',
+        choices: ['Japan (Hinomaru)', 'South Korea', 'Malaysia', 'Bangladesh'],
+        answer: 0, localName: '日の丸 (Hinomaru)',
+        hint: 'Its name means "Circle of the Sun" — the Land of the Rising Sun!',
+        fact: 'The red circle on Japan’s flag represents the sun goddess Amaterasu and symbolizes warmth, brightness, and sincerity.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <defs><filter id="sh1"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity="0.22"/></filter></defs>
+          <rect x="35" y="25" width="330" height="220" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="3" filter="url(#sh1)"/>
+          <circle cx="200" cy="135" r="64" fill="#bc002d"/>
+          <path d="M35 25 Q200 10 365 25 L365 245 Q200 260 35 245 Z" fill="none" stroke="rgba(0,0,0,0.05)" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        id: 2, country: 'Malaysia', category: 'Flags & Symbols',
+        prompt: 'What is the name of this colorful flag with 14 stripes and a golden crescent?',
+        choices: ['Jalur Gemilang (Malaysia)', 'Flag of Thailand', 'Flag of Indonesia', 'Flag of Singapore'],
+        answer: 0, localName: 'Jalur Gemilang',
+        hint: 'It has 14 alternating red and white stripes and a 14-point golden star!',
+        fact: 'Jalur Gemilang means "Stripes of Glory"! The 14 stripes and 14-point star represent the unity of Malaysia’s 13 states and the Federal Territories.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <defs><clipPath id="myClip"><rect x="30" y="25" width="340" height="224" rx="14"/></clipPath></defs>
+          <g clip-path="url(#myClip)">
+            <rect x="30" y="25" width="340" height="224" fill="#ffffff"/>
+            ${Array.from({length:7}, (_,i)=>`<rect x="30" y="${25 + i*32}" width="340" height="16" fill="#cc0001"/>`).join('')}
+            <rect x="30" y="25" width="175" height="128" fill="#010066"/>
+            <circle cx="102" cy="89" r="38" fill="#ffcc00"/>
+            <circle cx="114" cy="89" r="32" fill="#010066"/>
+            <polygon points="145,58 151,77 170,72 157,86 173,97 154,97 158,116 145,102 132,116 136,97 117,97 133,86 120,72 139,77" fill="#ffcc00"/>
+          </g>
+          <rect x="30" y="25" width="340" height="224" rx="14" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+        </svg>`
+      },
+      {
+        id: 3, country: 'Japan', category: 'Flags & Symbols',
+        prompt: 'What famous pink spring flower is celebrated during "Hanami" in Japan?',
+        choices: ['Sakura (Cherry Blossom)', 'Bunga Raya (Hibiscus)', 'Lotus Flower', 'Sunflower'],
+        answer: 0, localName: '桜 (Sakura)',
+        hint: 'Families and friends picnic under these pink trees every spring!',
+        fact: 'Sakura blossoms bloom for only about one to two weeks in spring, symbolizing renewal and the beauty of fleeting moments.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <defs>
+            <radialGradient id="sakGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff1f2"/><stop offset="70%" stop-color="#f9a8d4"/><stop offset="100%" stop-color="#ec4899"/>
+            </radialGradient>
+          </defs>
+          <path d="M40 240 Q150 180 350 90" stroke="#78350f" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <g transform="translate(200,135)">
+            ${[0,72,144,216,288].map(a=>`<g transform="rotate(${a})"><path d="M0 0 C-28 -30 -32 -78 -6 -88 L0 -74 L6 -88 C32 -78 28 -30 0 0 Z" fill="url(#sakGrad)" stroke="#db2777" stroke-width="2"/></g>`).join('')}
+            <circle cx="0" cy="0" r="14" fill="#fde047"/>
+            ${[0,45,90,135,180,225,270,315].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*22}" cy="${Math.sin(a*Math.PI/180)*22}" r="3.5" fill="#be185d"/>`).join('')}
+          </g>
+        </svg>`
+      },
+      {
+        id: 4, country: 'Malaysia', category: 'Flags & Symbols',
+        prompt: 'What is Malaysia’s vibrant red five-petaled national flower?',
+        choices: ['Bunga Raya (Hibiscus)', 'Sakura', 'Orchid', 'Rafflesia'],
+        answer: 0, localName: 'Bunga Raya',
+        hint: 'Its five bright red petals represent the five principles of Rukun Negara!',
+        fact: 'Declared Malaysia’s national flower in 1960, Bunga Raya (Hibiscus rosa-sinensis) symbolizes courage, life, and rapid growth.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <defs>
+            <radialGradient id="hibGrad" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#991b1b"/><stop offset="45%" stop-color="#e11d48"/><stop offset="100%" stop-color="#fb7185"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="115" cy="200" rx="45" ry="22" transform="rotate(-25 115 200)" fill="#15803d"/>
+          <ellipse cx="290" cy="195" rx="45" ry="22" transform="rotate(25 290 195)" fill="#16a34a"/>
+          <g transform="translate(200,135)">
+            ${[0,72,144,216,288].map(a=>`<g transform="rotate(${a})"><path d="M0 0 C-38 -25 -46 -82 0 -92 C46 -82 38 -25 0 0 Z" fill="url(#hibGrad)" stroke="#9f1239" stroke-width="2"/></g>`).join('')}
+            <path d="M0 0 Q10 -45 32 -78" stroke="#fef08a" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <circle cx="34" cy="-80" r="8" fill="#facc15"/>
+            <circle cx="24" cy="-68" r="5" fill="#fde047"/>
+            <circle cx="39" cy="-68" r="5" fill="#fde047"/>
+          </g>
+        </svg>`
+      },
+      {
+        id: 5, country: 'Japan', category: 'Flags & Symbols',
+        prompt: 'Which graceful bird is a Japanese symbol of peace and 1,000-paper-fold wishes?',
+        choices: ['Japanese Crane (Tsuru)', 'Peacock', 'Hornbill', 'Eagle'],
+        answer: 0, localName: '鶴 (Tsuru)',
+        hint: 'Folding 1,000 of these in origami (Senbazuru) is said to grant a wish!',
+        fact: 'The red-crowned crane (Tancho) is revered in Japan as a symbol of longevity, good fortune, and peace.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <circle cx="200" cy="135" r="95" fill="#fee2e2"/>
+          <path d="M90 155 Q150 95 210 135 Q265 95 325 110 Q275 165 215 165 Q165 185 90 155 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+          <path d="M100 152 Q135 165 165 162 L140 185 Z" fill="#1e293b"/>
+          <path d="M265 130 Q300 95 335 80" stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <circle cx="335" cy="78" r="10" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+          <circle cx="335" cy="72" r="5" fill="#dc2626"/>
+          <polygon points="344,78 368,82 344,86" fill="#f59e0b"/>
+        </svg>`
+      },
+      {
+        id: 6, country: 'Malaysia', category: 'Flags & Symbols',
+        prompt: 'Which fierce and noble animal is Malaysia’s national animal (Harimau Malaya)?',
+        choices: ['Malayan Tiger', 'Snow Monkey', 'Komodo Dragon', 'Giant Panda'],
+        answer: 0, localName: 'Harimau Malaya',
+        hint: 'Two of these striped big cats proudly stand on Malaysia’s Coat of Arms!',
+        fact: 'The Malayan Tiger symbolizes bravery and strength, and is also the proud mascot of Malaysia’s national football team.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <circle cx="200" cy="140" r="105" fill="#fef3c7"/>
+          <circle cx="135" cy="75" r="24" fill="#f97316" stroke="#1e293b" stroke-width="4"/>
+          <circle cx="265" cy="75" r="24" fill="#f97316" stroke="#1e293b" stroke-width="4"/>
+          <ellipse cx="200" cy="145" rx="82" ry="74" fill="#f97316" stroke="#1e293b" stroke-width="4"/>
+          <ellipse cx="200" cy="172" rx="44" ry="34" fill="#fffbeb"/>
+          <path d="M180 80 L200 105 L220 80 M130 125 L162 132 M270 125 L238 132 M132 155 L160 155 M268 155 L240 155" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="170" cy="132" r="9" fill="#1e293b"/><circle cx="230" cy="132" r="9" fill="#1e293b"/>
+          <circle cx="172" cy="129" r="3" fill="#ffffff"/><circle cx="232" cy="129" r="3" fill="#ffffff"/>
+          <polygon points="186,158 214,158 200,174" fill="#be123c"/>
+          <path d="M200 174 Q185 190 172 182 M200 174 Q215 190 228 182" stroke="#1e293b" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+
+      // ==================== 2. MAPS & GEOGRAPHY (6) ====================
+      {
+        id: 7, country: 'Japan', category: 'Maps & Geography',
+        prompt: 'Which island nation is shown on this map with 4 main islands?',
+        choices: ['Japan', 'Malaysia', 'Philippines', 'New Zealand'],
+        answer: 0, localName: '日本列島 (Nihon Retto)',
+        hint: 'Its four main islands are Hokkaido, Honshu, Shikoku, and Kyushu!',
+        fact: 'Japan is an archipelago of over 14,000 islands, with Honshu being the largest and home to Tokyo, Kyoto, and Mount Fuji.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#bae6fd"/>
+          <!-- Hokkaido -->
+          <path d="M265 40 L315 35 L335 65 L290 85 L260 72 Z" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5"/>
+          <!-- Honshu -->
+          <path d="M255 95 L285 110 L270 170 L215 205 L145 200 L165 178 L225 162 L245 120 Z" fill="#fb7185" stroke="#ffffff" stroke-width="2.5"/>
+          <!-- Shikoku -->
+          <path d="M162 208 L195 204 L190 224 L160 222 Z" fill="#fda4af" stroke="#ffffff" stroke-width="2.5"/>
+          <!-- Kyushu -->
+          <path d="M118 205 L146 210 L142 248 L112 240 Z" fill="#f43f5e" stroke="#ffffff" stroke-width="2.5"/>
+          <text x="295" y="65" font-size="11" font-weight="bold" fill="#fff">Hokkaido</text>
+          <text x="205" y="180" font-size="11" font-weight="bold" fill="#fff">Honshu</text>
+          <circle cx="255" cy="162" r="5" fill="#fde047" stroke="#000" stroke-width="1.5"/>
+        </svg>`
+      },
+      {
+        id: 8, country: 'Malaysia', category: 'Maps & Geography',
+        prompt: 'Which Southeast Asian country is split into a Peninsula and Borneo (Sabah & Sarawak)?',
+        choices: ['Malaysia', 'Japan', 'Vietnam', 'Sri Lanka'],
+        answer: 0, localName: 'Peta Malaysia',
+        hint: 'The South China Sea sits right between its western peninsula and eastern Borneo states!',
+        fact: 'Malaysia consists of two regions separated by the South China Sea: Peninsular Malaysia and East Malaysia (Sabah & Sarawak) on the island of Borneo.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#bae6fd"/>
+          <!-- Peninsular Malaysia -->
+          <path d="M75 75 L112 85 L128 145 L148 195 L122 205 L95 155 L70 110 Z" fill="#10b981" stroke="#ffffff" stroke-width="3"/>
+          <!-- Sarawak -->
+          <path d="M210 175 L275 155 L305 115 L295 155 L265 190 L215 198 Z" fill="#059669" stroke="#ffffff" stroke-width="3"/>
+          <!-- Sabah -->
+          <path d="M300 112 L345 78 L362 118 L322 135 Z" fill="#34d399" stroke="#ffffff" stroke-width="3"/>
+          <text x="58" y="225" font-size="11" font-weight="bold" fill="#065f46">Peninsular</text>
+          <text x="235" y="218" font-size="11" font-weight="bold" fill="#065f46">Sarawak</text>
+          <text x="312" y="70" font-size="11" font-weight="bold" fill="#065f46">Sabah</text>
+          <circle cx="108" cy="155" r="5" fill="#fde047" stroke="#000" stroke-width="1.5"/>
+        </svg>`
+      },
+      {
+        id: 9, country: 'Japan', category: 'Maps & Geography',
+        prompt: 'What is Japan’s tallest and most famous snow-capped mountain?',
+        choices: ['Mount Fuji', 'Mount Kinabalu', 'Mount Everest', 'Mount Aso'],
+        answer: 0, localName: '富士山 (Fuji-san)',
+        hint: 'It stands 3,776 meters tall and is famous for its symmetrical volcanic cone!',
+        fact: 'Mount Fuji is an active stratovolcano and a UNESCO World Heritage site that has inspired Japanese artists for centuries.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#ffe4e6"/>
+          <circle cx="295" cy="75" r="34" fill="#ef4444"/>
+          <path d="M40 245 L165 85 L235 85 L360 245 Z" fill="#334155"/>
+          <path d="M165 85 L235 85 L262 128 L235 118 L215 138 L195 118 L175 136 L142 124 Z" fill="#ffffff"/>
+          <rect x="20" y="240" width="360" height="25" rx="8" fill="#38bdf8"/>
+        </svg>`
+      },
+      {
+        id: 10, country: 'Malaysia', category: 'Maps & Geography',
+        prompt: 'What is Malaysia’s highest mountain, located in Sabah on the island of Borneo?',
+        choices: ['Mount Kinabalu', 'Mount Fuji', 'Genting Highlands', 'Mount Tahan'],
+        answer: 0, localName: 'Gunung Kinabalu',
+        hint: 'It rises 4,095 meters above sea level with dramatic jagged granite peaks!',
+        fact: 'Mount Kinabalu is one of the highest mountains in Southeast Asia and is home to thousands of rare plant species, including giant pitcher plants.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#fef3c7"/>
+          <path d="M35 250 L115 115 L155 130 L190 70 L225 95 L258 68 L305 135 L365 250 Z" fill="#475569"/>
+          <path d="M190 70 L225 95 L258 68 L285 115 L235 125 L195 105 L165 125 Z" fill="#94a3b8"/>
+          <ellipse cx="120" cy="185" rx="65" ry="18" fill="#ffffff" opacity="0.8"/>
+          <ellipse cx="280" cy="175" rx="75" ry="20" fill="#ffffff" opacity="0.8"/>
+          <path d="M20 225 Q120 195 220 225 T380 220 L380 265 L20 265 Z" fill="#15803d"/>
+        </svg>`
+      },
+      {
+        id: 11, country: 'Japan', category: 'Maps & Geography',
+        prompt: 'Which two famous Japanese cities are connected by the Shinkansen bullet train?',
+        choices: ['Tokyo & Kyoto', 'Kuala Lumpur & Penang', 'Seoul & Busan', 'Osaka & Sabah'],
+        answer: 0, localName: '東京・京都 (Shinkansen)',
+        hint: 'One is the modern capital with neon skyscrapers; the other is the ancient capital of temples!',
+        fact: 'The Tokaido Shinkansen bullet train zips between Tokyo and Kyoto at up to 285 km/h in just over 2 hours!',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#e0f2fe"/>
+          <rect x="20" y="195" width="360" height="16" fill="#64748b"/>
+          <!-- Shinkansen Bullet Train -->
+          <path d="M40 195 L285 195 Q345 195 360 175 Q335 145 275 145 L40 145 Z" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+          <path d="M40 176 L350 176 L340 185 L40 185 Z" fill="#2563eb"/>
+          <rect x="75" y="156" width="34" height="14" rx="4" fill="#38bdf8"/>
+          <rect x="125" y="156" width="34" height="14" rx="4" fill="#38bdf8"/>
+          <rect x="175" y="156" width="34" height="14" rx="4" fill="#38bdf8"/>
+          <rect x="225" y="156" width="34" height="14" rx="4" fill="#38bdf8"/>
+          <text x="55" y="75" font-size="18" font-weight="bold" fill="#1e3a8a">TOKYO 🚅 KYOTO</text>
+        </svg>`
+      },
+      {
+        id: 12, country: 'Malaysia', category: 'Maps & Geography',
+        prompt: 'Which famous Malaysian historical city is known for its red Dutch Square & trishaws?',
+        choices: ['Melaka (Malacca)', 'Kyoto', 'Johor Bahru', 'Sapporo'],
+        answer: 0, localName: 'Bandaraya Melaka',
+        hint: 'It is a UNESCO World Heritage city famous for colorful flower-decorated trishaws and Jonker Street!',
+        fact: 'Melaka was a major spice-trading port in the 15th century, blending Malay, Chinese, Portuguese, Dutch, and British heritage.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#fef9c3"/>
+          <!-- Red Stadthuys Building -->
+          <rect x="70" y="110" width="260" height="115" fill="#b91c1c" stroke="#7f1d1d" stroke-width="3"/>
+          <polygon points="60,110 200,55 340,110" fill="#991b1b"/>
+          <rect x="175" y="160" width="50" height="65" rx="25" fill="#fef3c7"/>
+          <rect x="100" y="135" width="32" height="40" fill="#ffffff" stroke="#7f1d1d" stroke-width="3"/>
+          <rect x="268" y="135" width="32" height="40" fill="#ffffff" stroke="#7f1d1d" stroke-width="3"/>
+          <text x="135" y="252" font-size="16" font-weight="bold" fill="#991b1b">MELAKA HERITAGE</text>
+        </svg>`
+      },
+
+      // ==================== 3. TRADITIONAL FOODS (6) ====================
+      {
+        id: 13, country: 'Japan', category: 'Traditional Foods',
+        prompt: 'What world-famous Japanese dish features vinegared rice topped with fresh fish?',
+        choices: ['Sushi (Nigiri & Maki)', 'Nasi Lemak', 'Satay', 'Pad Thai'],
+        answer: 0, localName: '寿司 (Sushi)',
+        hint: 'Often served on a wooden geta board with soy sauce, pickled ginger, and green wasabi!',
+        fact: 'Sushi began centuries ago as a way to preserve fish in fermented rice before evolving into the fresh, artistic delicacy loved worldwide.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="45" y="165" width="310" height="36" rx="8" fill="#d97706" stroke="#92400e" stroke-width="3"/>
+          <!-- Salmon Nigiri -->
+          <rect x="75" y="130" width="90" height="38" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <path d="M68 135 Q120 100 172 135 Q120 148 68 135 Z" fill="#fb923c" stroke="#ea580c" stroke-width="2"/>
+          <path d="M90 124 L105 136 M115 118 L130 135 M140 122 L152 134" stroke="#fed7aa" stroke-width="3"/>
+          <!-- Maki Roll -->
+          <circle cx="245" cy="138" r="36" fill="#1e293b"/>
+          <circle cx="245" cy="138" r="28" fill="#ffffff"/>
+          <circle cx="245" cy="138" r="14" fill="#ef4444"/>
+          <circle cx="238" cy="132" r="5" fill="#22c55e"/>
+          <!-- Wasabi -->
+          <path d="M305 162 Q320 135 335 162 Z" fill="#84cc16"/>
+        </svg>`
+      },
+      {
+        id: 14, country: 'Japan', category: 'Traditional Foods',
+        prompt: 'What steaming Japanese noodle soup comes topped with nori seaweed, egg, and narutomaki?',
+        choices: ['Ramen', 'Laksa', 'Cendol', 'Takoyaki'],
+        answer: 0, localName: 'ラーメン (Ramen)',
+        hint: 'Slurping these noodles loudly in Japan is actually a compliment to the chef!',
+        fact: 'Every region in Japan has its own famous ramen broth style, including Shoyu (soy), Miso, Shio (salt), and rich Tonkotsu!',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <path d="M70 135 Q70 245 200 245 Q330 245 330 135 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="4"/>
+          <ellipse cx="200" cy="135" rx="130" ry="38" fill="#fef08a" stroke="#7f1d1d" stroke-width="4"/>
+          <rect x="245" y="70" width="50" height="65" rx="4" fill="#14532d" transform="rotate(12 245 70)"/>
+          <ellipse cx="145" cy="132" rx="28" ry="20" fill="#ffffff"/>
+          <circle cx="145" cy="132" r="11" fill="#f59e0b"/>
+          <circle cx="215" cy="135" r="22" fill="#ffffff" stroke="#f472b6" stroke-width="3"/>
+          <path d="M215 135 m-10 0 a10 10 0 1 0 20 0 a6 6 0 1 0 -12 0" fill="none" stroke="#ec4899" stroke-width="3"/>
+          <line x1="210" y1="65" x2="345" y2="115" stroke="#78350f" stroke-width="7" stroke-linecap="round"/>
+          <line x1="215" y1="50" x2="350" y2="100" stroke="#92400e" stroke-width="7" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 15, country: 'Japan', category: 'Traditional Foods',
+        prompt: 'What popular Osaka street snack is a savory round ball filled with octopus?',
+        choices: ['Takoyaki', 'Ondeh-Ondeh', 'Onigiri', 'Mochi'],
+        answer: 0, localName: 'たこ焼き (Takoyaki)',
+        hint: 'Topped with sweet brown sauce, mayonnaise, and dancing bonito flakes!',
+        fact: 'Takoyaki is cooked in a special cast-iron pan with half-sphere molds and flipped quickly with metal picks until golden brown.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <path d="M55 170 L105 230 L295 230 L345 170 Z" fill="#fde68a" stroke="#b45309" stroke-width="4"/>
+          ${[125,200,275].map(cx=>`
+            <circle cx="${cx}" cy="155" r="38" fill="#d97706" stroke="#92400e" stroke-width="3"/>
+            <path d="M${cx-28} 138 Q${cx} 120 ${cx+28} 138 Q${cx} 152 ${cx-28} 138 Z" fill="#451a03"/>
+            <path d="M${cx-22} 134 Q${cx-10} 145 ${cx} 134 T${cx+22} 134" fill="none" stroke="#fef9c3" stroke-width="4" stroke-linecap="round"/>
+          `).join('')}
+        </svg>`
+      },
+      {
+        id: 16, country: 'Malaysia', category: 'Traditional Foods',
+        prompt: 'What is Malaysia’s beloved national dish served on a banana leaf with sambal, egg, and anchovies?',
+        choices: ['Nasi Lemak', 'Sushi', 'Ramen', 'Biryani'],
+        answer: 0, localName: 'Nasi Lemak',
+        hint: 'Its fragrant rice is cooked in rich coconut milk and pandan leaves!',
+        fact: 'Nasi Lemak is enjoyed for breakfast, lunch, or supper across Malaysia—paired with spicy sambal, crispy ikan bilis, roasted peanuts, cucumber, and egg.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <ellipse cx="200" cy="150" rx="155" ry="95" fill="#16a34a" stroke="#14532d" stroke-width="4"/>
+          <!-- Coconut Rice Mound -->
+          <path d="M120 175 Q200 75 280 175 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="3"/>
+          <!-- Spicy Red Sambal -->
+          <ellipse cx="255" cy="175" rx="45" ry="26" fill="#dc2626"/>
+          <!-- Boiled Egg -->
+          <ellipse cx="125" cy="170" rx="28" ry="22" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="125" cy="170" r="12" fill="#facc15"/>
+          <!-- Cucumber slices -->
+          <circle cx="170" cy="205" r="18" fill="#86efac" stroke="#15803d" stroke-width="3"/>
+          <circle cx="205" cy="208" r="18" fill="#86efac" stroke="#15803d" stroke-width="3"/>
+          <!-- Peanuts -->
+          <circle cx="295" cy="140" r="6" fill="#b45309"/><circle cx="310" cy="150" r="6" fill="#92400e"/><circle cx="288" cy="155" r="6" fill="#b45309"/>
+        </svg>`
+      },
+      {
+        id: 17, country: 'Malaysia', category: 'Traditional Foods',
+        prompt: 'What smoky grilled meat skewers are dipped in rich, sweet-spicy peanut sauce?',
+        choices: ['Satay', 'Yakitori', 'Roti Canai', 'Tempura'],
+        answer: 0, localName: 'Sate (Satay)',
+        hint: 'Kajang is famous as the capital of this delicious charcoal-grilled dish!',
+        fact: 'Malaysian Satay is marinated with turmeric and lemongrass, grilled over charcoal, and served with peanut sauce, cucumber, onion, and ketupat.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          ${[95,145,195].map((y,i)=>`
+            <line x1="55" y1="${y}" x2="315" y2="${y-15}" stroke="#fde68a" stroke-width="5" stroke-linecap="round"/>
+            <rect x="95" y="${y-16}" width="38" height="24" rx="8" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+            <rect x="140" y="${y-18}" width="38" height="24" rx="8" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+            <rect x="185" y="${y-20}" width="38" height="24" rx="8" fill="#b45309" stroke="#78350f" stroke-width="2"/>
+          `).join('')}
+          <!-- Peanut Sauce Bowl -->
+          <ellipse cx="310" cy="215" rx="52" ry="30" fill="#92400e" stroke="#451a03" stroke-width="4"/>
+          <ellipse cx="310" cy="210" rx="42" ry="20" fill="#d97706"/>
+        </svg>`
+      },
+      {
+        id: 18, country: 'Malaysia', category: 'Traditional Foods',
+        prompt: 'What famous Malaysian frothy milk tea is "pulled" high between two mugs?',
+        choices: ['Teh Tarik', 'Matcha', 'Bubble Tea', 'Cendol'],
+        answer: 0, localName: 'Teh Tarik',
+        hint: 'Its name literally means "Pulled Tea" in Malay!',
+        fact: 'Pouring Teh Tarik from high above cools the tea and creates its signature thick, creamy foam top—it’s even an artistic performance at mamak stalls!',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <!-- Top Pouring Mug -->
+          <g transform="translate(105,40) rotate(35)">
+            <rect x="0" y="0" width="60" height="72" rx="8" fill="#cbd5e1" stroke="#475569" stroke-width="3"/>
+          </g>
+          <!-- Pulled Tea Stream -->
+          <path d="M135 95 Q195 140 230 180" stroke="#c27838" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <!-- Bottom Glass -->
+          <rect x="195" y="150" width="85" height="100" rx="10" fill="#d97706" stroke="#ffffff" stroke-width="4"/>
+          <ellipse cx="237" cy="152" rx="42" ry="14" fill="#fef3c7"/>
+          <circle cx="220" cy="148" r="8" fill="#ffffff"/><circle cx="242" cy="144" r="10" fill="#ffffff"/><circle cx="260" cy="150" r="7" fill="#ffffff"/>
+        </svg>`
+      },
+
+      // ==================== 4. TRADITIONAL GAMES (6) ====================
+      {
+        id: 19, country: 'Japan', category: 'Traditional Games',
+        prompt: 'What traditional Japanese wooden cup-and-ball skill toy is shown here?',
+        choices: ['Kendama', 'Gasing', 'Congkak', 'Yo-Yo'],
+        answer: 0, localName: 'けん玉 (Kendama)',
+        hint: 'Players catch the wooden ball (tama) on three cups or the pointed spike!',
+        fact: 'Kendama improves hand-eye coordination and balance, and today there are even international Kendama freestyle championships!',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <!-- Handle (Ken) -->
+          <polygon points="190,45 210,45 220,230 180,230" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+          <!-- Cross Cups -->
+          <ellipse cx="145" cy="115" rx="28" ry="18" fill="#f59e0b" stroke="#78350f" stroke-width="3"/>
+          <ellipse cx="255" cy="115" rx="22" ry="15" fill="#f59e0b" stroke="#78350f" stroke-width="3"/>
+          <rect x="155" y="105" width="90" height="20" fill="#d97706"/>
+          <!-- String & Red Ball (Tama) -->
+          <path d="M200 125 Q265 180 285 205" stroke="#1e293b" stroke-width="3" fill="none"/>
+          <circle cx="290" cy="205" r="32" fill="#e11d48" stroke="#881337" stroke-width="3"/>
+          <circle cx="278" cy="192" r="8" fill="#fda4af" opacity="0.7"/>
+        </svg>`
+      },
+      {
+        id: 20, country: 'Japan', category: 'Traditional Games',
+        prompt: 'In which traditional Japanese game do you hammer wooden blocks out without toppling the red doll?',
+        choices: ['Daruma Otoshi', 'Batu Seremban', 'Hanetsuki', 'Jenga'],
+        answer: 0, localName: 'だるま落とし (Daruma Otoshi)',
+        hint: 'Use the small wooden hammer to knock out the colorful stacked discs one by one!',
+        fact: 'Daruma Otoshi tests steady hands and quick reflexes—the goal is to land the Daruma doll safely at the bottom without it falling over.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <!-- Stacked Discs -->
+          <rect x="150" y="210" width="100" height="28" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+          <rect x="150" y="180" width="100" height="28" rx="6" fill="#16a34a" stroke="#14532d" stroke-width="3"/>
+          <rect x="150" y="150" width="100" height="28" rx="6" fill="#eab308" stroke="#854d0e" stroke-width="3"/>
+          <rect x="150" y="120" width="100" height="28" rx="6" fill="#ec4899" stroke="#831843" stroke-width="3"/>
+          <!-- Red Daruma Head on Top -->
+          <circle cx="200" cy="82" r="38" fill="#dc2626" stroke="#7f1d1d" stroke-width="3"/>
+          <ellipse cx="200" cy="80" rx="24" ry="18" fill="#fef3c7"/>
+          <circle cx="190" cy="78" r="5" fill="#1e293b"/><circle cx="210" cy="78" r="5" fill="#1e293b"/>
+          <!-- Small Wooden Hammer -->
+          <line x1="270" y1="185" x2="345" y2="165" stroke="#92400e" stroke-width="8" stroke-linecap="round"/>
+          <rect x="255" y="168" width="28" height="36" rx="5" fill="#f59e0b" stroke="#78350f" stroke-width="3"/>
+        </svg>`
+      },
+      {
+        id: 21, country: 'Japan', category: 'Traditional Games',
+        prompt: 'What traditional Japanese New Year game uses decorated wooden paddles and a feathered shuttlecock?',
+        choices: ['Hanetsuki', 'Sepak Takraw', 'Badminton', 'Kendama'],
+        answer: 0, localName: '羽根突き (Hanetsuki)',
+        hint: 'It’s like badminton without a net, played with beautifully painted wooden paddles (Hagoita)!',
+        fact: 'Playing Hanetsuki at New Year is believed to ward off bad luck and keep players healthy all year long.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <!-- Hagoita Paddle -->
+          <g transform="translate(150,145) rotate(-18)">
+            <polygon points="-35,-85 35,-85 24,35 -24,35" fill="#f43f5e" stroke="#881337" stroke-width="3"/>
+            <rect x="-10" y="35" width="20" height="55" rx="6" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+            <circle cx="0" cy="-30" r="18" fill="#fde047"/>
+            <circle cx="0" cy="-30" r="8" fill="#ec4899"/>
+          </g>
+          <!-- Shuttlecock (Hane) -->
+          <g transform="translate(275,105) rotate(25)">
+            <circle cx="0" cy="25" r="12" fill="#1e293b"/>
+            <ellipse cx="-12" cy="-5" rx="8" ry="24" transform="rotate(-20 -12 -5)" fill="#38bdf8"/>
+            <ellipse cx="0" cy="-10" rx="8" ry="26" fill="#f472b6"/>
+            <ellipse cx="12" cy="-5" rx="8" ry="24" transform="rotate(20 12 -5)" fill="#facc15"/>
+          </g>
+        </svg>`
+      },
+      {
+        id: 22, country: 'Malaysia', category: 'Traditional Games',
+        prompt: 'What classic Malaysian wooden boat-shaped board game is played by sowing marbles into holes?',
+        choices: ['Congkak', 'Shogi', 'Batu Seremban', 'Gasing'],
+        answer: 0, localName: 'Congkak',
+        hint: 'Players scoop up marbles or shells and drop them one by one into their "Rumah" (home store)!',
+        fact: 'Congkak is a traditional Mancala-style strategy game that sharpens mental math, counting, and forward planning.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <!-- Boat-shaped Wooden Board -->
+          <path d="M35 140 Q35 80 110 80 L290 80 Q365 80 365 140 Q365 200 290 200 L110 200 Q35 200 35 140 Z" fill="#92400e" stroke="#451a03" stroke-width="5"/>
+          <!-- Two Home Stores -->
+          <circle cx="75" cy="140" r="24" fill="#451a03"/>
+          <circle cx="325" cy="140" r="24" fill="#451a03"/>
+          <!-- 2 Rows of 5 Holes -->
+          ${[125,162,200,238,275].map(x=>`
+            <circle cx="${x}" cy="112" r="13" fill="#451a03"/>
+            <circle cx="${x}" cy="168" r="13" fill="#451a03"/>
+            <circle cx="${x-3}" cy="110" r="4" fill="#38bdf8"/><circle cx="${x+4}" cy="114" r="4" fill="#facc15"/>
+            <circle cx="${x}" cy="168" r="4" fill="#fb7185"/>
+          `).join('')}
+        </svg>`
+      },
+      {
+        id: 23, country: 'Malaysia', category: 'Traditional Games',
+        prompt: 'What elaborate crescent-shaped traditional Malaysian kite is named after the moon?',
+        choices: ['Wau Bulan', 'Koinobori', 'Origami', 'Gasing'],
+        answer: 0, localName: 'Wau Bulan',
+        hint: 'Its curved bottom tail looks like a crescent moon, and it comes from Kelantan!',
+        fact: 'Wau Bulan ("Moon Kite") is intricately decorated with floral patterns and even makes a gentle humming sound as it flies high in the breeze.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#e0f2fe"/>
+          <!-- Upper Wings -->
+          <path d="M200 40 C265 40 310 85 280 125 C245 140 215 125 200 135 C185 125 155 140 120 125 C90 85 135 40 200 40 Z" fill="#e11d48" stroke="#fde047" stroke-width="4"/>
+          <!-- Crescent Moon Tail -->
+          <path d="M135 165 Q200 250 265 165 Q200 205 135 165 Z" fill="#10b981" stroke="#fde047" stroke-width="4"/>
+          <!-- Center Spine -->
+          <line x1="200" y1="35" x2="200" y2="215" stroke="#78350f" stroke-width="5"/>
+          <circle cx="200" cy="92" r="16" fill="#fde047"/>
+        </svg>`
+      },
+      {
+        id: 24, country: 'Malaysia', category: 'Traditional Games',
+        prompt: 'What exciting Southeast Asian sport uses a woven rattan ball kicked over a net?',
+        choices: ['Sepak Takraw', 'Kemari', 'Congkak', 'Batu Seremban'],
+        answer: 0, localName: 'Sepak Takraw',
+        hint: 'Players do acrobatic bicycle kicks—no hands allowed!',
+        fact: '"Sepak" means kick in Malay and "Takraw" means woven ball in Thai. It is one of the most athletic traditional sports in Asia!',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <circle cx="200" cy="140" r="88" fill="#f59e0b" stroke="#92400e" stroke-width="5"/>
+          <path d="M120 105 Q200 165 280 105 M120 175 Q200 115 280 175" stroke="#78350f" stroke-width="8" fill="none"/>
+          <path d="M165 60 Q225 140 165 220 M235 60 Q175 140 235 220" stroke="#78350f" stroke-width="8" fill="none"/>
+          <circle cx="200" cy="140" r="88" fill="none" stroke="#fef3c7" stroke-width="3" stroke-dasharray="12 10"/>
+        </svg>`
+      },
+
+      // ==================== 5. CULTURE, CLOTHING & FESTIVALS (6) ====================
+      {
+        id: 25, country: 'Japan', category: 'Culture & Festivals',
+        prompt: 'What traditional Japanese full-length robe is tied with a wide sash called an "Obi"?',
+        choices: ['Kimono', 'Baju Kurung', 'Hanbok', 'Batik'],
+        answer: 0, localName: '着物 (Kimono)',
+        hint: 'Its name literally means "thing to wear" and it is worn for festivals and celebrations!',
+        fact: 'Kimono are wrapped left-over-right and feature seasonal motifs like cherry blossoms in spring or maple leaves in autumn.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <!-- Sleeves -->
+          <rect x="85" y="60" width="70" height="125" rx="10" fill="#ec4899" stroke="#9d174d" stroke-width="3"/>
+          <rect x="245" y="60" width="70" height="125" rx="10" fill="#ec4899" stroke="#9d174d" stroke-width="3"/>
+          <!-- Main Robe -->
+          <rect x="145" y="55" width="110" height="195" rx="8" fill="#f472b6" stroke="#9d174d" stroke-width="3"/>
+          <!-- Collar -->
+          <path d="M170 55 L200 110 L230 55" fill="none" stroke="#ffffff" stroke-width="10"/>
+          <!-- Gold Obi Sash -->
+          <rect x="143" y="135" width="114" height="36" fill="#fbbf24" stroke="#b45309" stroke-width="3"/>
+          <line x1="143" y1="153" x2="257" y2="153" stroke="#e11d48" stroke-width="4"/>
+        </svg>`
+      },
+      {
+        id: 26, country: 'Japan', category: 'Culture & Festivals',
+        prompt: 'What colorful carp-shaped windsocks are flown in Japan for Children’s Day (May 5)?',
+        choices: ['Koinobori', 'Wau Bulan', 'Lanterns', 'Tanabata'],
+        answer: 0, localName: '鯉のぼり (Koinobori)',
+        hint: 'Carp swim strongly upstream—symbolizing courage and healthy growth for children!',
+        fact: 'Families fly a black carp for the father, a red carp for the mother, and smaller colorful carp for each child.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#bae6fd"/>
+          <line x1="80" y1="30" x2="80" y2="255" stroke="#78350f" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="80" cy="30" r="10" fill="#fbbf24"/>
+          <!-- Black Carp -->
+          <path d="M88 65 Q180 42 295 65 L325 48 L315 78 L325 102 L295 88 Q180 105 88 85 Z" fill="#1e293b"/>
+          <circle cx="115" cy="73" r="6" fill="#ffffff"/><circle cx="115" cy="73" r="3" fill="#000"/>
+          <!-- Red Carp -->
+          <path d="M88 128 Q170 108 265 128 L292 115 L284 140 L292 162 L265 148 Q170 165 88 148 Z" fill="#ef4444"/>
+          <circle cx="112" cy="136" r="5" fill="#ffffff"/><circle cx="112" cy="136" r="2.5" fill="#000"/>
+          <!-- Blue Carp -->
+          <path d="M88 185 Q155 168 235 185 L258 175 L250 195 L258 212 L235 202 Q155 215 88 202 Z" fill="#2563eb"/>
+          <circle cx="110" cy="193" r="5" fill="#ffffff"/><circle cx="110" cy="193" r="2.5" fill="#000"/>
+        </svg>`
+      },
+      {
+        id: 27, country: 'Japan', category: 'Culture & Festivals',
+        prompt: 'What traditional Japanese ceremony whisks bright green Matcha tea with a bamboo Chasen?',
+        choices: ['Japanese Tea Ceremony (Chado)', 'Teh Tarik', 'Ikebana', 'Origami'],
+        answer: 0, localName: '茶道 (Chado / Matcha)',
+        hint: 'It celebrates harmony, respect, purity, and tranquility!',
+        fact: 'Matcha is finely ground green tea powder whisked with hot water in a ceramic bowl (Chawan) using a handcrafted bamboo whisk (Chasen).',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <!-- Ceramic Chawan Bowl -->
+          <path d="M85 135 Q85 235 185 235 Q285 235 285 135 Z" fill="#334155" stroke="#0f172a" stroke-width="4"/>
+          <ellipse cx="185" cy="135" rx="100" ry="30" fill="#22c55e" stroke="#0f172a" stroke-width="4"/>
+          <ellipse cx="185" cy="135" rx="75" ry="18" fill="#86efac" opacity="0.6"/>
+          <!-- Bamboo Whisk (Chasen) -->
+          <rect x="295" y="165" width="28" height="55" rx="6" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+          <path d="M295 165 Q280 110 309 90 Q338 110 323 165 Z" fill="#fde68a" stroke="#b45309" stroke-width="3"/>
+          <line x1="309" y1="92" x2="309" y2="165" stroke="#b45309" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        id: 28, country: 'Malaysia', category: 'Culture & Festivals',
+        prompt: 'What famous Malaysian textile art uses hot wax and vibrant dyes to paint floral motifs?',
+        choices: ['Malaysian Batik', 'Kimono Silk', 'Tartan', 'Tie-Dye'],
+        answer: 0, localName: 'Batik Malaysia',
+        hint: 'Artists use a spouted copper pen called a "canting" to draw wax outlines on cloth!',
+        fact: 'Malaysian Batik is famous for its bright tropical colors, flowing hibiscus leaves, and geometric patterns, often worn on Thursdays and at formal events.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="35" y="25" width="330" height="230" rx="18" fill="#1e1b4b" stroke="#fbbf24" stroke-width="5"/>
+          <pattern id="batikP" width="66" height="66" patternUnits="userSpaceOnUse">
+            <circle cx="33" cy="33" r="24" fill="none" stroke="#f43f5e" stroke-width="3"/>
+            <circle cx="33" cy="33" r="10" fill="#fbbf24"/>
+            <circle cx="0" cy="0" r="8" fill="#10b981"/>
+            <circle cx="66" cy="0" r="8" fill="#10b981"/>
+            <circle cx="0" cy="66" r="8" fill="#10b981"/>
+            <circle cx="66" cy="66" r="8" fill="#10b981"/>
+          </pattern>
+          <rect x="48" y="38" width="304" height="204" rx="12" fill="url(#batikP)"/>
+        </svg>`
+      },
+      {
+        id: 29, country: 'Malaysia', category: 'Culture & Festivals',
+        prompt: 'What traditional Malaysian shadow puppet theater tells epic stories behind a glowing screen?',
+        choices: ['Wayang Kulit', 'Kabuki', 'Bunraku', 'Noh'],
+        answer: 0, localName: 'Wayang Kulit',
+        hint: 'A master puppeteer (Tok Dalang) moves intricately carved leather puppets in front of a lamp!',
+        fact: 'Wayang Kulit is especially famous in Kelantan, where a single Tok Dalang voices every character while a traditional gamelan orchestra plays.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <defs><radialGradient id="wkGlow"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#ea580c"/></radialGradient></defs>
+          <rect x="30" y="20" width="340" height="240" rx="18" fill="url(#wkGlow)" stroke="#78350f" stroke-width="6"/>
+          <!-- Shadow Puppet Silhouette -->
+          <path d="M200 50 L225 85 L210 105 L245 145 L220 205 L180 205 L155 145 L190 105 L175 85 Z" fill="#1e1b4b"/>
+          <line x1="200" y1="205" x2="200" y2="260" stroke="#1e1b4b" stroke-width="6"/>
+          <line x1="155" y1="145" x2="120" y2="255" stroke="#1e1b4b" stroke-width="4"/>
+          <line x1="245" y1="145" x2="280" y2="255" stroke="#1e1b4b" stroke-width="4"/>
+        </svg>`
+      },
+      {
+        id: 30, country: 'Malaysia', category: 'Culture & Festivals',
+        prompt: 'What diamond-shaped woven palm-leaf rice pouch is an iconic symbol of Hari Raya Aidilfitri?',
+        choices: ['Ketupat', 'Onigiri', 'Mochi', 'Zongzi'],
+        answer: 0, localName: 'Ketupat',
+        hint: 'Young green coconut leaves are woven into a diamond and boiled with rice inside!',
+        fact: 'Ketupat is served with delicious Rendang and Satay during Hari Raya, and its intricate weave symbolizes togetherness and forgiveness.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <!-- Hanging Ribbon -->
+          <line x1="200" y1="25" x2="200" y2="65" stroke="#15803d" stroke-width="6"/>
+          <!-- Diamond Ketupat -->
+          <polygon points="200,60 285,145 200,230 115,145" fill="#22c55e" stroke="#14532d" stroke-width="4"/>
+          <!-- Woven Grid Lines -->
+          <line x1="157" y1="102" x2="243" y2="188" stroke="#fde047" stroke-width="6"/>
+          <line x1="243" y1="102" x2="157" y2="188" stroke="#14532d" stroke-width="6"/>
+          <line x1="178" y1="81" x2="264" y2="167" stroke="#14532d" stroke-width="4"/>
+          <line x1="222" y1="81" x2="136" y2="167" stroke="#fde047" stroke-width="4"/>
+          <!-- Tail Ribbons -->
+          <path d="M192 225 L175 262 M208 225 L225 262" stroke="#15803d" stroke-width="7" stroke-linecap="round"/>
+        </svg>`
+      },
+
+      // ==================== 6. FAMOUS LANDMARKS & PLACES (6) ====================
+      {
+        id: 31, country: 'Japan', category: 'Famous Landmarks',
+        prompt: 'Which famous Kyoto shrine is known for thousands of bright vermilion-red Torii gates?',
+        choices: ['Fushimi Inari Shrine', 'Batu Caves', 'Himeji Castle', 'Tokyo Skytree'],
+        answer: 0, localName: '伏見稲荷大社 (Fushimi Inari)',
+        hint: 'Walking through its glowing red gate tunnels leads up a forested mountain!',
+        fact: 'Fushimi Inari Taisha has over 10,000 vermilion Torii gates donated by businesses and individuals praying for good fortune.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#dcfce7"/>
+          <path d="M165 265 L192 150 L208 150 L235 265 Z" fill="#cbd5e1"/>
+          <!-- Repeating Torii Gates -->
+          <g stroke="#dc2626" fill="#dc2626">
+            <rect x="110" y="75" width="180" height="16" rx="4"/>
+            <rect x="125" y="105" width="150" height="10"/>
+            <rect x="135" y="85" width="18" height="175"/>
+            <rect x="247" y="85" width="18" height="175"/>
+            <rect x="100" y="68" width="200" height="10" rx="4" fill="#1e293b"/>
+          </g>
+        </svg>`
+      },
+      {
+        id: 32, country: 'Japan', category: 'Famous Landmarks',
+        prompt: 'What dazzling white Japanese fortress is nicknamed the "White Heron Castle"?',
+        choices: ['Himeji Castle', 'Osaka Castle', 'A Famosa', 'Imperial Palace'],
+        answer: 0, localName: '姫路城 (Himeji-jo)',
+        hint: 'Its graceful white plaster walls and curved roofs look like a bird taking flight!',
+        fact: 'Himeji Castle is Japan’s best-preserved feudal castle and a UNESCO World Heritage site with over 80 buildings.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#e0f2fe"/>
+          <!-- Stone Base -->
+          <polygon points="95,255 125,185 275,185 305,255" fill="#64748b"/>
+          <!-- Tier 1 -->
+          <rect x="125" y="145" width="150" height="42" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <polygon points="105,148 200,120 295,148" fill="#334155"/>
+          <!-- Tier 2 -->
+          <rect x="148" y="102" width="104" height="32" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <polygon points="130,105 200,82 270,105" fill="#334155"/>
+          <!-- Top Tier -->
+          <rect x="170" y="64" width="60" height="24" fill="#ffffff"/>
+          <polygon points="155,66 200,42 245,66" fill="#334155"/>
+        </svg>`
+      },
+      {
+        id: 33, country: 'Japan', category: 'Famous Landmarks',
+        prompt: 'What iconic red-and-white lattice communications tower lights up the Tokyo skyline?',
+        choices: ['Tokyo Tower', 'KL Tower', 'Petronas Towers', 'Eiffel Tower'],
+        answer: 0, localName: '東京タワー (Tokyo Tower)',
+        hint: 'Painted international orange and white for aviation safety, it stands 333 meters tall!',
+        fact: 'Built in 1958, Tokyo Tower became a beloved symbol of Japan’s post-war rebirth and offers panoramic views of Mount Fuji.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#1e1b4b"/>
+          <circle cx="315" cy="65" r="22" fill="#fef08a"/>
+          <polygon points="200,32 248,250 152,250" fill="none" stroke="#ef4444" stroke-width="8"/>
+          <line x1="184" y1="100" x2="216" y2="100" stroke="#ffffff" stroke-width="10"/>
+          <line x1="170" y1="160" x2="230" y2="160" stroke="#ffffff" stroke-width="12"/>
+          <line x1="158" y1="215" x2="242" y2="215" stroke="#ef4444" stroke-width="10"/>
+          <rect x="172" y="146" width="56" height="16" rx="4" fill="#ef4444"/>
+        </svg>`
+      },
+      {
+        id: 34, country: 'Malaysia', category: 'Famous Landmarks',
+        prompt: 'What gleaming silver twin skyscrapers in Kuala Lumpur are linked by a famous Skybridge?',
+        choices: ['Petronas Twin Towers', 'Tokyo Skytree', 'Marina Bay Sands', 'Merdeka 118'],
+        answer: 0, localName: 'Menara Berkembar Petronas',
+        hint: 'They are the tallest twin towers in the world, standing 452 meters tall!',
+        fact: 'Designed with Islamic geometric 8-pointed star floor plans, the Petronas Twin Towers are linked by a double-decker Skybridge on the 41st and 42nd floors.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#0f172a"/>
+          <!-- Left Tower -->
+          <rect x="128" y="85" width="44" height="175" fill="#cbd5e1"/>
+          <polygon points="150,30 165,85 135,85" fill="#e2e8f0"/>
+          <!-- Right Tower -->
+          <rect x="228" y="85" width="44" height="175" fill="#cbd5e1"/>
+          <polygon points="250,30 265,85 235,85" fill="#e2e8f0"/>
+          <!-- Skybridge -->
+          <rect x="172" y="152" width="56" height="14" fill="#38bdf8"/>
+          <line x1="172" y1="166" x2="200" y2="195" stroke="#94a3b8" stroke-width="4"/>
+          <line x1="228" y1="166" x2="200" y2="195" stroke="#94a3b8" stroke-width="4"/>
+        </svg>`
+      },
+      {
+        id: 35, country: 'Malaysia', category: 'Famous Landmarks',
+        prompt: 'Which famous Malaysian limestone hill temple features 272 rainbow stairs and a giant golden statue?',
+        choices: ['Batu Caves', 'Fushimi Inari', 'Kek Lok Si', 'Mount Kinabalu'],
+        answer: 0, localName: 'Batu Caves (Selangor)',
+        hint: 'Visitors climb 272 brightly painted rainbow steps to reach the grand cave temple!',
+        fact: 'Batu Caves is one of the most popular Hindu shrines outside India, featuring a 42.7-meter-tall golden statue of Lord Murugan.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#bae6fd"/>
+          <!-- Limestone Hill -->
+          <path d="M40 260 Q110 40 260 65 Q350 85 375 260 Z" fill="#64748b"/>
+          <ellipse cx="220" cy="120" rx="45" ry="38" fill="#1e293b"/>
+          <!-- Rainbow Stairs -->
+          ${['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#a855f7'].map((c,i)=>`<rect x="${175-i*6}" y="${155+i*16}" width="${90+i*12}" height="14" fill="${c}"/>`).join('')}
+          <!-- Giant Golden Statue -->
+          <rect x="92" y="95" width="32" height="145" rx="12" fill="#facc15" stroke="#b45309" stroke-width="3"/>
+          <circle cx="108" cy="82" r="16" fill="#fde047" stroke="#b45309" stroke-width="3"/>
+        </svg>`
+      },
+      {
+        id: 36, country: 'Malaysia', category: 'Famous Landmarks',
+        prompt: 'What traditional Malaysian wooden village house is built on stilts to stay cool and breezy?',
+        choices: ['Rumah Kampung', 'Minka', 'Ryokan', 'Yurt'],
+        answer: 0, localName: 'Rumah Kampung',
+        hint: 'Built from tropical timber with steep roofs and wide verandas to beat the tropical heat!',
+        fact: 'Rumah Kampung stilt houses are masterpieces of eco-friendly architecture—elevated floors allow cool air to circulate underneath and protect against floods.',
+        svg: `<svg viewBox="0 0 400 280" class="w-full h-full">
+          <rect x="20" y="15" width="360" height="250" rx="20" fill="#dcfce7"/>
+          <!-- Stilts -->
+          <rect x="115" y="185" width="12" height="65" fill="#78350f"/>
+          <rect x="195" y="185" width="12" height="65" fill="#78350f"/>
+          <rect x="275" y="185" width="12" height="65" fill="#78350f"/>
+          <!-- Wooden House Body -->
+          <rect x="100" y="115" width="200" height="72" fill="#b45309" stroke="#78350f" stroke-width="4"/>
+          <rect x="125" y="132" width="36" height="36" fill="#fef3c7" stroke="#78350f" stroke-width="3"/>
+          <rect x="238" y="132" width="36" height="36" fill="#fef3c7" stroke="#78350f" stroke-width="3"/>
+          <!-- Steep Tropical Roof -->
+          <polygon points="75,120 200,45 325,120" fill="#991b1b" stroke="#450a0a" stroke-width="4"/>
+          <!-- Wooden Stairs -->
+          <polygon points="180,185 220,185 232,250 168,250" fill="#d97706"/>
+        </svg>`
+      }
+    ];
+
+    /* =========================================================================
+       5. QUIZ ENGINE LOGIC (Self-Paced, No Timer, Filters, Hints, Shuffle)
+       ========================================================================= */
+    const FILTERS = [
+      { id: 'all', label: '🌏 All Mix (36)' },
+      { id: 'Japan', label: '🇯🇵 Japan' },
+      { id: 'Malaysia', label: '🇲🇾 Malaysia' },
+      { id: 'Flags & Symbols', label: '🚩 Flags' },
+      { id: 'Maps & Geography', label: '🗺️ Maps' },
+      { id: 'Traditional Foods', label: '🍜 Foods' },
+      { id: 'Traditional Games', label: '🪁 Games' },
+      { id: 'Culture & Festivals', label: '👘 Culture' },
+      { id: 'Famous Landmarks', label: '🏯 Places' }
+    ];
+
+    let activeFilter = 'all';
+    let filteredQuestions = [...QUESTIONS];
+    let currentQIndex = 0;
+    let answeredCurrent = false;
+
+    function renderFilterPills() {
+      const container = document.getElementById('filter-pills');
+      container.innerHTML = FILTERS.map(f => `
+        <button onclick="applyFilter('${f.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold transition-all ${
+          activeFilter === f.id
+            ? 'bg-amber-400 text-slate-950 shadow'
+            : 'bg-white/10 text-slate-200 hover:bg-white/20'
+        }">${f.label}</button>
+      `).join('');
+    }
+
+    function applyFilter(filterId) {
+      SFX.click();
+      activeFilter = filterId;
+      if (filterId === 'all') {
+        filteredQuestions = [...QUESTIONS];
+      } else if (filterId === 'Japan' || filterId === 'Malaysia') {
+        filteredQuestions = QUESTIONS.filter(q => q.country === filterId);
+      } else {
+        filteredQuestions = QUESTIONS.filter(q => q.category === filterId);
+      }
+      currentQIndex = 0;
+      renderFilterPills();
+      renderQuestion();
+    }
+
+    function shuffleQuestions() {
+      SFX.click();
+      for (let i = filteredQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filteredQuestions[i], filteredQuestions[j]] = [filteredQuestions[j], filteredQuestions[i]];
+      }
+      currentQIndex = 0;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = filteredQuestions[currentQIndex];
+      if (!q) return;
+      answeredCurrent = false;
+
+      document.getElementById('q-progress').textContent = `Question ${currentQIndex + 1} of ${filteredQuestions.length}`;
+      document.getElementById('q-category-badge').textContent = `${q.country === 'Japan' ? '🇯🇵' : '🇲🇾'} ${q.category}`;
+      document.getElementById('q-prompt').textContent = q.prompt;
+      document.getElementById('q-svg-container').innerHTML = q.svg;
+
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('hint-text').textContent = q.hint;
+      document.getElementById('answer-banner').classList.add('hidden');
+
+      const choicesGrid = document.getElementById('choices-grid');
+      const labels = ['A', 'B', 'C', 'D'];
+      choicesGrid.innerHTML = q.choices.map((choice, idx) => `
+        <button onclick="selectChoice(${idx}, this)" class="choice-btn btn-arcade text-left px-4 py-3.5 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/20 flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-display font-bold flex items-center justify-center shrink-0">${labels[idx]}</span>
+          <span class="font-bold text-sm sm:text-base text-white">${choice}</span>
+        </button>
+      `).join('');
+    }
+
+    function showHint() {
+      SFX.click();
+      document.getElementById('hint-box').classList.remove('hidden');
+    }
+
+    function selectChoice(idx, btnEl) {
+      const q = filteredQuestions[currentQIndex];
+      if (idx === q.answer) {
+        SFX.correct();
+        btnEl.classList.remove('bg-white/12', 'hover:bg-white/20');
+        btnEl.classList.add('bg-emerald-500', 'text-slate-950', 'border-emerald-200');
+        const rect = btnEl.getBoundingClientRect();
+        spawnConfetti(rect.left + rect.width / 2, rect.top, 30);
+        revealAnswer(true);
+      } else {
+        SFX.wrong();
+        btnEl.classList.add('animate-shake', 'bg-rose-600/70', 'border-rose-300');
+        setTimeout(() => btnEl.classList.remove('animate-shake'), 400);
+      }
+    }
+
+    function revealAnswer(alreadyCelebrated = false) {
+      const q = filteredQuestions[currentQIndex];
+      if (!alreadyCelebrated) SFX.correct();
+      answeredCurrent = true;
+
+      // Highlight correct choice card
+      const btns = document.querySelectorAll('.choice-btn');
+      if (btns[q.answer]) {
+        btns[q.answer].classList.remove('bg-white/12');
+        btns[q.answer].classList.add('bg-emerald-500', 'border-emerald-200');
+      }
+
+      document.getElementById('ans-country-badge').textContent = q.country === 'Japan' ? '🇯🇵 JAPAN' : '🇲🇾 MALAYSIA';
+      document.getElementById('ans-title').textContent = q.choices[q.answer];
+      document.getElementById('ans-local').textContent = q.localName;
+      document.getElementById('ans-fact').textContent = q.fact;
+      document.getElementById('answer-banner').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      SFX.click();
+      currentQIndex = (currentQIndex + 1) % filteredQuestions.length;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      SFX.click();
+      currentQIndex = (currentQIndex - 1 + filteredQuestions.length) % filteredQuestions.length;
+      renderQuestion();
+    }
+
+    /* =========================================================================
+       6. RANDOM STUDENT SPOTLIGHT
+       ========================================================================= */
+    let spotlightTimer = null;
+    function pickRandomStudent() {
+      document.getElementById('spotlight-modal').classList.remove('hidden');
+      const nameEl = document.getElementById('spotlight-name');
+      const avatarEl = document.getElementById('spotlight-avatar');
+      clearInterval(spotlightTimer);
+
+      let ticks = 0;
+      spotlightTimer = setInterval(() => {
+        const rand = players[Math.floor(Math.random() * players.length)];
+        nameEl.textContent = rand.name;
+        avatarEl.textContent = rand.avatar;
+        SFX.tick();
+        ticks++;
+        if (ticks >= 18) {
+          clearInterval(spotlightTimer);
+          SFX.correct();
+          spawnConfetti(window.innerWidth / 2, window.innerHeight / 2, 35);
+        }
+      }, 75);
+    }
+
+    /* =========================================================================
+       7. VIEW SWITCHING & TIE DETECTION
+       ========================================================================= */
+    function switchView(view) {
+      SFX.click();
+      ['quiz', 'tiebreaker', 'ceremony'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      if (view === 'tiebreaker') {
+        initTieBreakerArena();
+      }
+    }
+
+    function detectTop3Ties() {
+      const sorted = getSortedLeaderboard();
+      if (sorted.length < 2 || sorted[0].score === 0) return [];
+      const top3Scores = new Set(sorted.slice(0, 3).map(p => p.score).filter(s => s > 0));
+      const groups = [];
+      top3Scores.forEach(sc => {
+        const tied = sorted.filter(p => p.score === sc);
+        if (tied.length > 1) {
+          groups.push({ score: sc, players: tied });
+        }
+      });
+      return groups;
+    }
+
+    function updateTieStatusUI() {
+      const ties = detectTop3Ties();
+      const badge = document.getElementById('tie-badge');
+      badge.classList.toggle('hidden', ties.length === 0);
+    }
+
+    /* =========================================================================
+       8. TIE-BREAKER MINI-GAMES ARENA (WHEEL, MYSTERY BOXES, JANKEN/O-SOM)
+       ========================================================================= */
+    let tbContenders = [];
+    let tbWinner = null;
+    let activeTbGame = 'wheel';
+
+    function initTieBreakerArena() {
+      const ties = detectTop3Ties();
+      const autoBox = document.getElementById('tb-auto-ties');
+
+      if (ties.length > 0) {
+        const g = ties[0];
+        autoBox.innerHTML = `
+          <div class="text-xs sm:text-sm font-bold text-amber-200">
+            🔥 Detected ${g.players.length}-way tie at <strong>${g.score} pts</strong>: ${g.players.map(p => p.name).join(', ')}
+          </div>
+          <button onclick="selectTopTiedPlayers()" class="btn-arcade px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">
+            Load Tied Players
+          </button>
+        `;
+        if (tbContenders.length < 2) {
+          tbContenders = g.players.map(p => p.id);
+        }
+      } else {
+        autoBox.innerHTML = `
+          <div class="text-xs sm:text-sm font-semibold text-slate-200">
+            No active Top-3 tie right now — you can still pick any 2+ students below for a fun bonus showdown!
+          </div>
+        `;
+        if (tbContenders.length < 2) {
+          tbContenders = getSortedLeaderboard().slice(0, 3).map(p => p.id);
+        }
+      }
+
+      document.getElementById('tb-winner-box').classList.add('hidden');
+      tbWinner = null;
+      renderTieContenders();
+      selectTieGame(activeTbGame);
+    }
+
+    function selectTopTiedPlayers() {
+      SFX.click();
+      const ties = detectTop3Ties();
+      if (ties.length > 0) {
+        tbContenders = ties[0].players.map(p => p.id);
+      } else {
+        tbContenders = getSortedLeaderboard().slice(0, 2).map(p => p.id);
+      }
+      renderTieContenders();
+    }
+
+    function clearTieContenders() {
+      SFX.click();
+      tbContenders = [];
+      renderTieContenders();
+    }
+
+    function toggleTieContender(id) {
+      SFX.click();
+      if (tbContenders.includes(id)) {
+        tbContenders = tbContenders.filter(x => x !== id);
+      } else {
+        tbContenders.push(id);
+      }
+      renderTieContenders();
+    }
+
+    function renderTieContenders() {
+      const selectedPlayers = tbContenders.map(id => players.find(p => p.id === id)).filter(Boolean);
+      document.getElementById('tb-selected-count').textContent = selectedPlayers.length;
+
+      document.getElementById('tb-contender-chips').innerHTML = selectedPlayers.length
+        ? selectedPlayers.map(p => `
+            <span onclick="toggleTieContender(${p.id})" class="cursor-pointer px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1">
+              ${p.avatar} ${p.name} (${p.score}) ✕
+            </span>
+          `).join('')
+        : '<span class="text-xs text-slate-400">Pick at least 2 students below...</span>';
+
+      document.getElementById('tb-manual-picker').innerHTML = players.map(p => `
+        <button onclick="toggleTieContender(${p.id})" class="px-2 py-1 rounded-lg text-xs font-bold truncate border ${
+          tbContenders.includes(p.id)
+            ? 'bg-emerald-500 text-slate-950 border-emerald-200'
+            : 'bg-white/10 text-white border-white/10'
+        }">${p.name} (${p.score})</button>
+      `).join('');
+
+      drawSpinWheel();
+      populateJankenSelects();
+      initMysteryBoxes();
+    }
+
+    function selectTieGame(game) {
+      activeTbGame = game;
+      ['wheel', 'boxes', 'janken'].forEach(g => {
+        document.getElementById(`tb-game-${g}`).classList.toggle('hidden', g !== game);
+        const tab = document.getElementById(`tab-tb-${g}`);
+        tab.className = g === game
+          ? 'btn-arcade py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm bg-gradient-to-b from-amber-400 to-amber-600 text-slate-950'
+          : 'btn-arcade py-2.5 px-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-700 text-white';
+      });
+      if (game === 'wheel') drawSpinWheel();
+      if (game === 'boxes') initMysteryBoxes();
+      if (game === 'janken') populateJankenSelects();
+    }
+
+    function announceTieWinner(player) {
+      tbWinner = player;
+      SFX.fanfare();
+      document.getElementById('tb-winner-name').textContent = `${player.avatar} ${player.name}`;
+      document.getElementById('tb-winner-box').classList.remove('hidden');
+      spawnConfetti(window.innerWidth / 2, window.innerHeight / 2, 50);
+    }
+
+    function awardTieBreakerPoint() {
+      if (!tbWinner) return;
+      tbWinner.score += 1;
+      SFX.point();
+      renderScoreboard(tbWinner.id);
+      updateTieStatusUI();
+      document.getElementById('tb-winner-box').classList.add('hidden');
+      tbWinner = null;
+      switchView('quiz');
+    }
+
+    /* --- MINI-GAME 1: WAU & SAKURA LUCKY SPIN WHEEL --- */
+    let wheelAngle = 0;
+    let wheelSpinning = false;
+
+    function drawSpinWheel() {
+      const canvas = document.getElementById('wheel-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 10;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const list = tbContenders.map(id => players.find(p => p.id === id)).filter(Boolean);
+      if (list.length < 2) {
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 16px Fredoka';
+        ctx.textAlign = 'center';
+        ctx.fillText('Select 2+ Contenders!', cx, cy);
+        return;
+      }
+
+      const slice = (Math.PI * 2) / list.length;
+      const colors = ['#f43f5e', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#8b5cf6', '#eab308'];
+
+      list.forEach((p, i) => {
+        const start = wheelAngle + i * slice;
+        const end = start + slice;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 15px Plus Jakarta Sans';
+        ctx.textAlign = 'right';
+        ctx.fillText(p.name, r - 18, 6);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde047';
+      ctx.fill();
+      ctx.strokeStyle = '#1e1b4b';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    function spinTieWheel() {
+      const list = tbContenders.map(id => players.find(p => p.id === id)).filter(Boolean);
+      if (wheelSpinning || list.length < 2) return;
+      wheelSpinning = true;
+      document.getElementById('tb-winner-box').classList.add('hidden');
+
+      let velocity = 0.35 + Math.random() * 0.2;
+      let lastSlice = -1;
+
+      function step() {
+        wheelAngle += velocity;
+        velocity *= 0.985;
+        drawSpinWheel();
+
+        const slice = (Math.PI * 2) / list.length;
+        const pointerAngle = (Math.PI * 1.5 - wheelAngle) % (Math.PI * 2);
+        const norm = (pointerAngle + Math.PI * 2) % (Math.PI * 2);
+        const idx = Math.floor(norm / slice);
+        if (idx !== lastSlice) {
+          SFX.tick();
+          lastSlice = idx;
+        }
+
+        if (velocity > 0.003) {
+          requestAnimationFrame(step);
+        } else {
+          wheelSpinning = false;
+          announceTieWinner(list[idx]);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* --- MINI-GAME 2: DARUMA & KETUPAT MYSTERY BOXES --- */
+    let boxWinningIdx = 0;
+    let boxTurnIdx = 0;
+    let boxGameOver = false;
+
+    function initMysteryBoxes() {
+      const list = tbContenders.map(id => players.find(p => p.id === id)).filter(Boolean);
+      const grid = document.getElementById('mystery-boxes-grid');
+      const banner = document.getElementById('boxes-turn-banner');
+      boxGameOver = false;
+      boxTurnIdx = 0;
+
+      if (list.length < 2) {
+        banner.textContent = 'Select at least 2 contenders above to play!';
+        grid.innerHTML = '';
+        return;
+      }
+
+      const totalBoxes = 12;
+      boxWinningIdx = Math.floor(Math.random() * totalBoxes);
+      banner.textContent = `🎯 Current Turn: ${list[0].avatar} ${list[0].name}`;
+
+      grid.innerHTML = Array.from({ length: totalBoxes }, (_, i) => `
+        <button onclick="openMysteryBox(${i}, this)" class="btn-arcade h-24 rounded-2xl bg-gradient-to-br ${
+          i % 2 === 0 ? 'from-rose-500 to-red-700' : 'from-emerald-500 to-teal-700'
+        } border-2 border-amber-300/60 flex flex-col items-center justify-center text-3xl">
+          <span>${i % 2 === 0 ? '🎎' : '🟩'}</span>
+          <span class="text-[10px] font-bold text-amber-100 mt-1">Box #${i + 1}</span>
+        </button>
+      `).join('');
+    }
+
+    function openMysteryBox(idx, btnEl) {
+      if (boxGameOver || btnEl.disabled) return;
+      const list = tbContenders.map(id => players.find(p => p.id === id)).filter(Boolean);
+      const currentPlayer = list[boxTurnIdx % list.length];
+      btnEl.disabled = true;
+
+      if (idx === boxWinningIdx) {
+        boxGameOver = true;
+        btnEl.className = 'h-24 rounded-2xl bg-amber-400 text-slate-950 border-4 border-white flex flex-col items-center justify-center text-4xl animate-pop';
+        btnEl.innerHTML = `<span>🏆</span><span class="text-[11px] font-extrabold">FOUND IT!</span>`;
+        document.getElementById('boxes-turn-banner').textContent = `🎉 ${currentPlayer.name} found the Golden Trophy!`;
+        announceTieWinner(currentPlayer);
+      } else {
+        SFX.wrong();
+        btnEl.className = 'h-24 rounded-2xl bg-slate-800/80 text-slate-400 border border-white/10 flex flex-col items-center justify-center text-2xl';
+        btnEl.innerHTML = `<span>💨</span><span class="text-[10px]">Empty!</span>`;
+        boxTurnIdx++;
+        const nextP = list[boxTurnIdx % list.length];
+        document.getElementById('boxes-turn-banner').textContent = `🎯 Next Turn: ${nextP.avatar} ${nextP.name}`;
+      }
+    }
+
+    /* --- MINI-GAME 3: JANKEN / O-SOM CULTURAL CLASH --- */
+    let jankenPick1 = null;
+    let jankenPick2 = null;
+    const HAND_EMOJI = { rock: '✊', scissors: '✌️', paper: '✋' };
+
+    function populateJankenSelects() {
+      const list = tbContenders.map(id => players.find(p => p.id === id)).filter(Boolean);
+      const pool = list.length >= 2 ? list : players.slice(0, 10);
+      const s1 = document.getElementById('janken-p1');
+      const s2 = document.getElementById('janken-p2');
+      const opts = pool.map(p => `<option value="${p.id}">${p.avatar} ${p.name} (${p.score} pts)</option>`).join('');
+      s1.innerHTML = opts;
+      s2.innerHTML = opts;
+      if (pool.length >= 2) s2.value = pool[1].id;
+      jankenPick1 = null;
+      jankenPick2 = null;
+      document.getElementById('janken-result-text').textContent = '';
+    }
+
+    function pickJanken(side, move) {
+      SFX.click();
+      if (side === 1) {
+        jankenPick1 = move;
+        document.getElementById('janken-status-1').textContent = '✅ Move locked in!';
+      } else {
+        jankenPick2 = move;
+        document.getElementById('janken-status-2').textContent = '✅ Move locked in!';
+      }
+    }
+
+    function revealJankenClash(randomize = false) {
+      const moves = ['rock', 'scissors', 'paper'];
+      const m1 = (randomize || !jankenPick1) ? moves[Math.floor(Math.random() * 3)] : jankenPick1;
+      const m2 = (randomize || !jankenPick2) ? moves[Math.floor(Math.random() * 3)] : jankenPick2;
+
+      document.getElementById('janken-hand-1').textContent = HAND_EMOJI[m1];
+      document.getElementById('janken-hand-2').textContent = HAND_EMOJI[m2];
+
+      const p1 = players.find(p => p.id === Number(document.getElementById('janken-p1').value));
+      const p2 = players.find(p => p.id === Number(document.getElementById('janken-p2').value));
+      const resEl = document.getElementById('janken-result-text');
+
+      if (m1 === m2) {
+        SFX.wrong();
+        resEl.textContent = '🤝 AIKO DESHO / SERI! It’s a Draw — Clash Again!';
+      } else if (
+        (m1 === 'rock' && m2 === 'scissors') ||
+        (m1 === 'scissors' && m2 === 'paper') ||
+        (m1 === 'paper' && m2 === 'rock')
+      ) {
+        resEl.textContent = `🏆 ${p1.name} wins the clash!`;
+        announceTieWinner(p1);
+      } else {
+        resEl.textContent = `🏆 ${p2.name} wins the clash!`;
+        announceTieWinner(p2);
+      }
+
+      jankenPick1 = null;
+      jankenPick2 = null;
+      document.getElementById('janken-status-1').textContent = 'Choose again or Random Clash!';
+      document.getElementById('janken-status-2').textContent = 'Choose again or Random Clash!';
+    }
+
+    /* =========================================================================
+       9. CHAMPION TROPHY CEREMONY (1st, 2nd & 3rd PLACE PODIUM + SVG TROPHIES)
+       ========================================================================= */
+    function makeTrophySVG(colorMain, colorDark, label) {
+      return `
+        <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-xl">
+          <path d="M30 22 H90 V50 C90 72 76 84 60 84 C44 84 30 72 30 50 Z" fill="${colorMain}" stroke="${colorDark}" stroke-width="4"/>
+          <path d="M30 32 H16 C16 55 24 62 34 62" fill="none" stroke="${colorMain}" stroke-width="6" stroke-linecap="round"/>
+          <path d="M90 32 H104 C104 55 96 62 86 62" fill="none" stroke="${colorMain}" stroke-width="6" stroke-linecap="round"/>
+          <rect x="52" y="84" width="16" height="16" fill="${colorDark}"/>
+          <rect x="34" y="100" width="52" height="14" rx="5" fill="${colorMain}" stroke="${colorDark}" stroke-width="3"/>
+          <text x="60" y="58" text-anchor="middle" font-family="Fredoka" font-size="22" font-weight="bold" fill="${colorDark}">${label}</text>
+        </svg>
+      `;
+    }
+
+    function openCeremony() {
+      switchView('ceremony');
+      const sorted = getSortedLeaderboard();
+
+      // Check for unresolved ties in Top 3
+      const ties = detectTop3Ties();
+      const warn = document.getElementById('ceremony-tie-warning');
+      if (ties.length > 0) {
+        warn.classList.remove('hidden');
+        document.getElementById('ceremony-tie-msg').textContent =
+          `Tied players: ${ties.map(g => `${g.players.map(p => p.name).join(' & ')} (${g.score} pts)`).join(' | ')}`;
+      } else {
+        warn.classList.add('hidden');
+      }
+
+      // Populate SVG Trophies
+      document.getElementById('trophy-svg-1').innerHTML = makeTrophySVG('#fbbf24', '#92400e', '1st');
+      document.getElementById('trophy-svg-2').innerHTML = makeTrophySVG('#e2e8f0', '#475569', '2nd');
+      document.getElementById('trophy-svg-3').innerHTML = makeTrophySVG('#ea580c', '#7c2d12', '3rd');
+
+      // Fill Podium Names
+      for (let i = 0; i < 3; i++) {
+        const p = sorted[i];
+        document.getElementById(`podium-name-${i + 1}`).textContent = p ? `${p.avatar} ${p.name}` : '—';
+        document.getElementById(`podium-score-${i + 1}`).textContent = p ? `${p.score} pts` : '0 pts';
+      }
+
+      // Full 40 Players Final Standings
+      document.getElementById('final-standings-list').innerHTML = sorted.map((p, idx) => `
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/10 text-xs sm:text-sm">
+          <span class="font-bold text-white truncate">#${idx + 1} ${p.avatar} ${p.name}</span>
+          <span class="font-display font-bold text-amber-300">${p.score} pts</span>
+        </div>
+      `).join('');
+
+      runPodiumSequence();
+    }
+
+    function runPodiumSequence() {
+      [1, 2, 3].forEach(n => {
+        const el = document.getElementById(`podium-${n}`);
+        el.classList.remove('podium-reveal');
+        el.style.opacity = '0';
+      });
+
+      setTimeout(() => {
+        SFX.point();
+        document.getElementById('podium-3').classList.add('podium-reveal');
+      }, 250);
+
+      setTimeout(() => {
+        SFX.point();
+        document.getElementById('podium-2').classList.add('podium-reveal');
+      }, 950);
+
+      setTimeout(() => {
+        document.getElementById('podium-1').classList.add('podium-reveal');
+        launchFireworksBurst();
+      }, 1700);
+    }
+
+    /* =========================================================================
+       10. MODALS (MANAGE PLAYERS & RESET SCORES)
+       ========================================================================= */
+    function closeModal(id) {
+      SFX.click();
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openManageModal() {
+      SFX.click();
+      document.getElementById('manage-modal').classList.remove('hidden');
+      renderManageList();
+    }
+
+    function renderManageList() {
+      document.getElementById('manage-players-list').innerHTML = players.map(p => `
+        <div class="flex items-center gap-2 bg-white/10 rounded-xl px-2.5 py-1.5">
+          <span>${p.avatar}</span>
+          <input type="text" value="${p.name}" onchange="renamePlayer(${p.id}, this.value)"
+            class="flex-1 bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none border-b border-transparent focus:border-amber-300" />
+          <span class="text-xs font-bold text-amber-300">${p.score} pts</span>
+        </div>
+      `).join('');
+    }
+
+    function renamePlayer(id, newName) {
+      const p = players.find(x => x.id === id);
+      if (p && newName.trim()) {
+        p.name = newName.trim();
+        renderScoreboard();
+      }
+    }
+
+    function addNewPlayer() {
+      const inp = document.getElementById('new-player-name');
+      const name = inp.value.trim();
+      if (!name) return;
+      SFX.point();
+      const nextId = players.length ? Math.max(...players.map(p => p.id)) + 1 : 1;
+      players.push({
+        id: nextId,
+        order: players.length,
+        name,
+        score: 0,
+        avatar: AVATARS[players.length % AVATARS.length]
+      });
+      inp.value = '';
+      renderManageList();
+      renderScoreboard();
+    }
+
+    function openResetModal() {
+      SFX.click();
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function confirmResetScores() {
+      SFX.undo();
+      players.forEach(p => p.score = 0);
+      closeModal('reset-modal');
+      closeModal('manage-modal');
+      renderScoreboard();
+      updateTieStatusUI();
+      switchView('quiz');
+    }
+
+    /* =========================================================================
+       11. INITIALIZATION ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = function () {
+      initFloatingPetals();
+      renderFilterPills();
+      renderQuestion();
+      renderScoreboard();
+      updateTieStatusUI();
+      animateFx();
+    };
+  </script>
+</body>
+</html>
